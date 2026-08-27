@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Directory - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-hospital-user text-primary me-2"></i> Patient Directory</h3>
+        <p class="text-muted small mb-0">Manage registered hospital patients, medical profiles, and history.</p>
+    </div>
+    <div>
+        <a href="{% url 'patient_create' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-user-plus me-1"></i> Register New Patient
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern py-3">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by name, Patient ID, phone, or email...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="blood_group" class="form-select">
+                    <option value="">All Blood Groups</option>
+                    <option value="A+" {% if selected_blood == 'A+' %}selected{% endif %}>A+</option>
+                    <option value="A-" {% if selected_blood == 'A-' %}selected{% endif %}>A-</option>
+                    <option value="B+" {% if selected_blood == 'B+' %}selected{% endif %}>B+</option>
+                    <option value="B-" {% if selected_blood == 'B-' %}selected{% endif %}>B-</option>
+                    <option value="AB+" {% if selected_blood == 'AB+' %}selected{% endif %}>AB+</option>
+                    <option value="AB-" {% if selected_blood == 'AB-' %}selected{% endif %}>AB-</option>
+                    <option value="O+" {% if selected_blood == 'O+' %}selected{% endif %}>O+</option>
+                    <option value="O-" {% if selected_blood == 'O-' %}selected{% endif %}>O-</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="gender" class="form-select">
+                    <option value="">All Genders</option>
+                    <option value="Male" {% if selected_gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if selected_gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if selected_gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+                {% if query or selected_blood or selected_gender %}
+                <a href="{% url 'patient_list' %}" class="btn btn-light" title="Reset"><i class="fa-solid fa-rotate-left"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Patient Table -->
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-users text-secondary"></i> Registered Patients ({{ patients.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Full Name</th>
+                    <th>Age / Gender</th>
+                    <th>Phone & Email</th>
+                    <th>Blood Group</th>
+                    <th>Allergies</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td><span class="badge badge-pill badge-primary font-monospace">{{ p.patient_id }}</span></td>
+                    <td>
+                        <a href="{% url 'patient_detail' p.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                            {{ p.name }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="text-muted">{% if p.age %}{{ p.age }} yrs{% else %}-{% endif %}</span> &bull;
+                        <span class="small fw-semibold">{{ p.gender }}</span>
+                    </td>
+                    <td>
+                        <div><i class="fa-solid fa-phone text-muted small me-1"></i> {{ p.phone }}</div>
+                        {% if p.email %}<div class="text-muted small"><i class="fa-regular fa-envelope me-1"></i> {{ p.email }}</div>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-pill {% if 'AB' in p.blood_group %}badge-warning{% elif '+' in p.blood_group %}badge-danger{% else %}badge-info{% endif %}">
+                            <i class="fa-solid fa-droplet me-1"></i> {{ p.blood_group }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="small text-muted text-truncate d-inline-block" style="max-width: 150px;">{{ p.allergies|default:"None" }}</span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'patient_detail' p.pk %}" class="btn btn-sm btn-light" title="View Profile">
+                                <i class="fa-solid fa-eye text-primary"></i>
+                            </a>
+                            <a href="{% url 'patient_edit' p.pk %}" class="btn btn-sm btn-light" title="Edit Patient">
+                                <i class="fa-solid fa-pen-to-square text-secondary"></i>
+                            </a>
+                            <a href="{% url 'medical_record_create_patient' p.pk %}" class="btn btn-sm btn-light" title="Add EHR Record">
+                                <i class="fa-solid fa-file-circle-plus text-success"></i>
+                            </a>
+                            {% if current_user_role == 'Admin' %}
+                            <a href="{% url 'patient_delete' p.pk %}" class="btn btn-sm btn-light text-danger" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-user-slash fs-2 d-block mb-2 text-secondary"></i>
+                        No patients found matching your search criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

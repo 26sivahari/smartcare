@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-pills text-primary"></i> {{ title }}
+                </h5>
+                <a href="{% url 'medicine_inventory' %}" class="btn btn-sm btn-light">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Inventory
+                </a>
+            </div>
+            <div class="card-body-modern p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Medicine / Brand Name *</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Generic / Formula Name</label>
+                            {{ form.generic_name }}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted">Category *</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted">Batch Number *</label>
+                            {{ form.batch_number }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted">Manufacturer</label>
+                            {{ form.manufacturer }}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted">Initial Stock Units *</label>
+                            {{ form.quantity }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted">Low Stock Reorder Threshold *</label>
+                            {{ form.reorder_level }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted">Unit Price (Rs.) *</label>
+                            {{ form.unit_price }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Expiry Date *</label>
+                            {{ form.expiry_date }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-muted">Usage Description / Dosage Guidance</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{% url 'medicine_inventory' %}" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary-smart">
+                            <i class="fa-solid fa-check me-1"></i> Save Medicine Record
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

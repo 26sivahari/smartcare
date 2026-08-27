@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartCare - Patient Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background-color: #f4f6f9; color: #333; }
+        .dashboard-card { max-width: 450px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin: 0 auto; }
+        .brand-header { font-size: 24px; font-weight: 800; color: #1a1a1a; letter-spacing: 1.5px; margin: 0; }
+        .divider { border: 0; height: 1px; background: #e0e0e0; margin: 15px 0; }
+        .welcome-text { font-size: 18px; color: #555; margin-bottom: 20px; }
+        .appointment-box { background: #e8f4fd; padding: 15px; border-left: 5px solid #007bff; border-radius: 4px; margin-bottom: 25px; }
+        .appointment-box h4 { margin: 0 0 8px 0; color: #0056b3; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .appointment-box p { margin: 3px 0; font-size: 15px; }
+        .menu-list { list-style: none; padding: 0; margin: 0 0 25px 0; }
+        .menu-list li { padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .menu-list a { color: #007bff; text-decoration: none; font-weight: 600; font-size: 15px; }
+        .menu-list a:hover { text-decoration: underline; }
+        .btn-book { display: block; text-align: center; background: #28a745; color: white; padding: 12px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; }
+        .btn-book:hover { background: #218838; }
+        .logout-link { display: block; text-align: center; margin-top: 15px; color: #dc3545; text-decoration: none; font-size: 14px; }
+        .logout-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-card">
+    <p class="brand-header">SMARTCARE</p>
+    <div class="divider"></div>
+    
+    <div class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></div>
+    
+    <div class="appointment-box">
+        <h4>Upcoming Appointment</h4>
+        <p><strong>Dr. Kumar</strong></p>
+        <p style="color: #666;">Cardiology</p>
+        <p style="color: #007bff; font-weight: bold; margin-top: 5px;">10:30 AM</p>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <ul class="menu-list">
+        <li><a href="#">My Medical Records</a></li>
+        <li><a href="#">My Lab Reports</a></li>
+        <li><a href="#">My Prescriptions</a></li>
+        <li><a href="#">My Bills</a></li>
+    </ul>
+    
+    <a href="#" class="btn-book">[Book Appointment]</a>
+    <a href="{% url 'logout' %}" class="logout-link">Logout</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Clinical Decision Support Systems - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-brain text-primary me-2"></i> AI / ML Clinical Decision Support Tools</h3>
+        <p class="text-muted small mb-0">Machine learning algorithms (Scikit-Learn, Random Forest, Decision Tree, Logistic Regression) for clinical decision support.</p>
+    </div>
+</div>
+
+<!-- Mandatory Medical Disclaimer Banner (Stage 16 requirement) -->
+<div class="ai-disclaimer-box mb-4 bg-white shadow-sm border p-3 rounded-3">
+    <i class="fa-solid fa-triangle-exclamation text-warning fs-4 me-2"></i>
+    <div class="small">
+        <strong class="text-dark">CLINICAL SAFETY DISCLAIMER (Stage 16 Standard):</strong>
+        Machine Learning models and predictions in this module are intended strictly as <em>decision-support assistive tools</em> for licensed healthcare professionals. They must <strong>never</strong> be presented or utilized as an independent medical diagnosis, treatment mandate, or replacement for professional clinical judgment.
+    </div>
+</div>
+
+<!-- AI/ML Tool Navigation Tabs -->
+<div class="card-modern">
+    <div class="card-header-modern p-0 bg-light">
+        <ul class="nav nav-tabs border-0 px-3 pt-2" id="aiTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active fw-semibold" id="risk-tab" data-bs-toggle="tab" data-bs-target="#risk" type="button">
+                    <i class="fa-solid fa-heart-pulse text-danger me-1"></i> Patient Clinical Risk Predictor
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="triage-tab" data-bs-toggle="tab" data-bs-target="#triage" type="button">
+                    <i class="fa-solid fa-truck-medical text-warning me-1"></i> Smart Emergency Triage (ESI)
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="dept-tab" data-bs-toggle="tab" data-bs-target="#dept" type="button">
+                    <i class="fa-solid fa-stethoscope text-primary me-1"></i> AI Specialty Recommender
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="demand-tab" data-bs-toggle="tab" data-bs-target="#demand" type="button">
+                    <i class="fa-solid fa-chart-line text-success me-1"></i> Hospital Demand Forecaster
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body-modern p-4">
+        <div class="tab-content" id="aiTabContent">
+            <!-- 1. Patient Risk Predictor (Random Forest / Logistic Regression) -->
+            <div class="tab-pane fade show active" id="risk" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h5 class="fw-bold text-dark mb-2">Patient Clinical Risk & Readmission Evaluator</h5>
+                        <p class="text-muted small mb-3">Model: <strong>Random Forest Classifier</strong> trained on patient vitals, biometric parameters, and prior admissions history.</p>
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="patient_risk">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Patient Age (Years)</label>
+                                    <input type="number" name="age" class="form-control" value="58" min="1" max="110" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Systolic Blood Pressure (mmHg)</label>
+                                    <input type="number" name="systolic_bp" class="form-control" value="155" min="70" max="250" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold text-muted">Heart Rate (bpm)</label>
+                                    <input type="number" name="heart_rate" class="form-control" value="92" min="40" max="200" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold text-muted">Fasting Glucose (mg/dL)</label>
+                                    <input type="number" name="blood_sugar" class="form-control" value="165" min="50" max="400" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold text-muted">Prior Hospital Admissions</label>
+                                    <input type="number" name="prev_admissions" class="form-control" value="2" min="0" max="20" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary-smart w-100 mt-4">
+                                <i class="fa-solid fa-microchip me-1"></i> Compute ML Risk Assessment
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="p-4 bg-light rounded-3 h-100 border">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold text-dark mb-0">ML Risk Evaluation Output</h6>
+                                <span class="badge badge-pill badge-primary">Model Output</span>
+                            </div>
+
+                            {% if risk_result %}
+                            <div class="p-3 bg-white rounded border mb-3">
+                                <div class="small text-muted mb-1">Predicted Clinical Risk Stratum:</div>
+                                <h4 class="fw-bold text-{{ risk_result.badge }} mb-1">
+                                    <i class="fa-solid fa-circle-exclamation me-1"></i> {{ risk_result.level }}
+                                </h4>
+                                <div class="small text-muted">Model Confidence: <strong>{{ risk_result.confidence }}%</strong> &bull; Algorithm: {{ risk_result.algorithm }}</div>
+                            </div>
+
+                            <div class="p-3 bg-white rounded border mb-3">
+                                <div class="small text-muted fw-bold mb-1">Clinical Decision Support Recommendation:</div>
+                                <div class="text-dark small">{{ risk_result.recommendation }}</div>
+                            </div>
+
+                            <div class="small text-muted">
+                                Evaluated parameters: Age: {{ risk_result.inputs.age }}, BP: {{ risk_result.inputs.bp }} mmHg, HR: {{ risk_result.inputs.hr }} bpm, Sugar: {{ risk_result.inputs.sugar }} mg/dL.
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-chart-line fs-2 d-block mb-2 text-secondary"></i>
+                                Enter patient vitals on the left and click 'Compute ML Risk Assessment' to generate the risk score.
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Smart Emergency Triage (ESI) -->
+            <div class="tab-pane fade" id="triage" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h5 class="fw-bold text-dark mb-2">Emergency Severity Index (ESI) Triage Engine</h5>
+                        <p class="text-muted small mb-3">Classifies patient acuity into 5 standard emergency levels with target wait-time targets.</p>
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="triage">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-muted">Presenting Symptoms / Chief Complaint *</label>
+                                <textarea name="symptoms" class="form-control" rows="3" placeholder="e.g. Severe crushing retrosternal chest pain radiating to left arm with diaphoresis..." required>Acute severe shortness of breath, wheezing, and chest tightness</textarea>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Hemodynamic Stability</label>
+                                    <select name="vital_status" class="form-select">
+                                        <option value="Stable">Vital Signs Stable</option>
+                                        <option value="Unstable">Vital Signs Unstable / Borderline</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Pain Scale (1 to 10)</label>
+                                    <input type="range" name="pain_scale" class="form-range" min="1" max="10" value="7" oninput="document.getElementById('painVal').innerText = this.value">
+                                    <div class="small text-muted">Selected Pain Severity: <strong id="painVal" class="text-danger">7</strong> / 10</div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-warning text-white w-100 mt-2 fw-bold">
+                                <i class="fa-solid fa-truck-medical me-1"></i> Classify Triage Urgency
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="p-4 bg-light rounded-3 h-100 border">
+                            <h6 class="fw-bold text-dark mb-3">Triage Classification Results</h6>
+                            {% if triage_result %}
+                            <div class="p-3 bg-white rounded border mb-3">
+                                <div class="small text-muted mb-1">Assigned Triage Tier:</div>
+                                <h4 class="fw-bold text-{{ triage_result.badge }} mb-1">{{ triage_result.name }}</h4>
+                                <div class="small text-muted">Target Physician Response Time: <strong class="text-danger">{{ triage_result.wait_time }}</strong></div>
+                            </div>
+
+                            <div class="p-3 bg-white rounded border">
+                                <div class="small text-muted fw-bold mb-1">Recommended Triage Action:</div>
+                                <div class="text-dark small">{{ triage_result.action }}</div>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-truck-medical fs-2 d-block mb-2 text-secondary"></i>
+                                Enter symptoms to determine the emergency triage classification.
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. AI Specialty Recommender -->
+            <div class="tab-pane fade" id="dept-tab" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h5 class="fw-bold text-dark mb-2">Clinical Department / Specialist Recommender</h5>
+                        <p class="text-muted small mb-3">Maps natural language symptom descriptions to the most appropriate hospital medical specialty.</p>
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="dept_rec">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-muted">Describe Patient Symptoms / Conditions *</label>
+                                <textarea name="symptoms_text" class="form-control" rows="4" placeholder="Describe symptoms in plain text, e.g. severe knee joint stiffness, cracking sound while climbing stairs, and chronic swelling in right knee..." required>Chronic knee pain, severe joint stiffness in the morning, and difficulty walking</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary-smart w-100">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Recommend Department
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="p-4 bg-light rounded-3 h-100 border">
+                            <h6 class="fw-bold text-dark mb-3">Department Recommendation Output</h6>
+                            {% if dept_rec_result %}
+                            <div class="p-3 bg-white rounded border mb-3">
+                                <div class="small text-muted mb-1">Recommended Specialty Wing:</div>
+                                <h3 class="fw-bold text-primary mb-1">{{ dept_rec_result.department }}</h3>
+                                <div class="small text-muted">Model Confidence: <strong>{{ dept_rec_result.confidence }}%</strong></div>
+                            </div>
+
+                            <div class="p-3 bg-white rounded border">
+                                <div class="small text-muted fw-bold mb-1">Matched Clinical Indicators:</div>
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    {% for k in dept_rec_result.matched_keywords %}
+                                    <span class="badge badge-pill badge-primary">{{ k }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-stethoscope fs-2 d-block mb-2 text-secondary"></i>
+                                Enter patient symptoms to receive intelligent medical specialty routing.
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Hospital Demand Forecaster -->
+            <div class="tab-pane fade" id="demand" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <h5 class="fw-bold text-dark mb-2">Hospital Demand & Inpatient Capacity Forecaster</h5>
+                        <p class="text-muted small mb-3">Predictive workload forecasting for staffing and bed preparation.</p>
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="forecast">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-muted">Select Day of Week</label>
+                                <select name="target_day" class="form-select">
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday" selected>Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                    <option value="Saturday">Saturday</option>
+                                    <option value="Sunday">Sunday</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-chart-line me-1"></i> Forecast Demand Metrics
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="p-4 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold text-dark mb-0">Forecast for {{ forecast_result.day }}</h6>
+                                <span class="badge badge-pill badge-info">{{ forecast_result.busyness }}</span>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="p-3 bg-white rounded border">
+                                        <div class="text-muted small">Projected OPD Footfall</div>
+                                        <div class="fs-4 fw-bold text-primary">{{ forecast_result.patients }} Patients</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="p-3 bg-white rounded border">
+                                        <div class="text-muted small">Expected ICU Bed Demand</div>
+                                        <div class="fs-4 fw-bold text-danger">{{ forecast_result.icu_beds }} ICU Beds</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="p-3 bg-white rounded border">
+                                        <div class="text-muted small">General Bed Turnover</div>
+                                        <div class="fs-4 fw-bold text-success">{{ forecast_result.gen_beds }} Beds</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="p-3 bg-white rounded border">
+                                        <div class="text-muted small">Prescription Dispense Volume</div>
+                                        <div class="fs-4 fw-bold text-warning">{{ forecast_result.rx_orders }} Orders</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

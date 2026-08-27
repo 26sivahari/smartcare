@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SmartCare Hospital Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            max-width: 950px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .role-badge-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.775rem;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .role-badge-btn:hover {
+            background: #e0e7ff;
+            color: #4338ca;
+            border-color: #c7d2fe;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card row g-0">
+        <!-- Left Side: Brand Banner -->
+        <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5 text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="bg-white text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                        <i class="fa-solid fa-hospital-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">SMARTCARE</h3>
+                        <span class="small opacity-75">Next-Gen Hospital Care</span>
+                    </div>
+                </div>
+                <h4 class="fw-bold mt-4">Complete Hospital Healthcare Management System</h4>
+                <p class="small opacity-90 mt-2">
+                    Integrated EHR, Electronic Prescriptions, Real-Time Lab Automation, Smart Bed Allocation, Composite Billing, and AI Clinical Decision Support.
+                </p>
+            </div>
+
+            <div class="bg-white bg-opacity-10 p-3 rounded-3 mt-4">
+                <div class="small fw-semibold mb-1"><i class="fa-solid fa-shield-halved me-1"></i> Multi-Role RBAC Security</div>
+                <div style="font-size: 0.75rem;" class="opacity-75">Strict role-based access for Admins, Doctors, Patients, Receptionists, Lab Technicians, and Pharmacists.</div>
+            </div>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center">
+            <div class="mb-4 text-center text-lg-start">
+                <h3 class="fw-bold text-dark mb-1">Sign In to SmartCare</h3>
+                <p class="text-muted small">Enter your hospital credentials to access your workspace.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show small py-2" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" id="loginForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Username or Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-regular fa-user text-muted"></i></span>
+                        {{ form.username }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label small fw-semibold text-muted mb-0">Password</label>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                        {{ form.password }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-smart w-100 py-2 mb-3 fw-bold">
+                    <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Log In
+                </button>
+            </form>
+
+            <!-- Quick Demo Credentials Fill -->
+            <div class="mt-2 pt-3 border-top">
+                <div class="text-muted small fw-semibold mb-2 text-center text-lg-start">
+                    <i class="fa-solid fa-bolt text-warning me-1"></i> Quick Demo Logins (Click to autofill):
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="role-badge-btn" onclick="fillCreds('admin', 'admin123')">
+                        <i class="fa-solid fa-user-shield text-danger"></i> Admin
+                    </button>
+                    <button class="role-badge-btn" onclick="fillCreds('dr_sharma', 'doctor123')">
+                        <i class="fa-solid fa-user-md text-primary"></i> Doctor
+                    </button>
+                    <button class="role-badge-btn" onclick="fillCreds('patient1', 'patient123')">
+                        <i class="fa-solid fa-hospital-user text-success"></i> Patient
+                    </button>
+                    <button class="role-badge-btn" onclick="fillCreds('receptionist1', 'recept123')">
+                        <i class="fa-solid fa-headset text-info"></i> Receptionist
+                    </button>
+                    <button class="role-badge-btn" onclick="fillCreds('labtech1', 'lab123')">
+                        <i class="fa-solid fa-flask text-warning"></i> Lab Staff
+                    </button>
+                    <button class="role-badge-btn" onclick="fillCreds('pharmacist1', 'pharma123')">
+                        <i class="fa-solid fa-pills text-secondary"></i> Pharmacist
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 text-muted small">
+                New patient? <a href="{% url 'register' %}" class="text-primary fw-bold text-decoration-none">Create an account</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fillCreds(u, p) {
+            document.getElementById('login_username').value = u;
+            document.getElementById('login_password').value = p;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ patient.name }} ({{ patient.patient_id }}) - Medical Chart - SmartCare{% endblock %}
+
+{% block content %}
+<!-- Patient Header Profile Banner -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-avatar-badge" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                    {{ patient.name|make_list|first|upper }}
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h4 class="fw-bold mb-0 text-dark">{{ patient.name }}</h4>
+                        <span class="badge badge-pill badge-primary font-monospace">{{ patient.patient_id }}</span>
+                        <span class="badge badge-pill badge-danger"><i class="fa-solid fa-droplet me-1"></i> {{ patient.blood_group }}</span>
+                    </div>
+                    <div class="text-muted small mt-1">
+                        <span><i class="fa-regular fa-calendar me-1"></i> {{ patient.date_of_birth|date:"M d, Y"|default:"DOB N/A" }} ({% if patient.age %}{{ patient.age }} yrs{% else %}-{% endif %})</span> &bull;
+                        <span><i class="fa-solid fa-venus-mars me-1"></i> {{ patient.gender }}</span> &bull;
+                        <span><i class="fa-solid fa-phone me-1"></i> {{ patient.phone }}</span>
+                        {% if patient.email %}&bull; <span><i class="fa-regular fa-envelope me-1"></i> {{ patient.email }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if current_user_role != 'Patient' %}
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'medical_record_create_patient' patient.pk %}" class="btn btn-sm btn-success">
+                    <i class="fa-solid fa-file-circle-plus me-1"></i> New EHR Record
+                </a>
+                <a href="{% url 'create_prescription_patient' patient.pk %}" class="btn btn-sm btn-primary">
+                    <i class="fa-solid fa-prescription-bottle-medical me-1"></i> Prescribe
+                </a>
+                <a href="{% url 'order_lab_test_patient' patient.pk %}" class="btn btn-sm btn-info text-white">
+                    <i class="fa-solid fa-flask-vial me-1"></i> Order Lab
+                </a>
+                <a href="{% url 'admit_patient_id' patient.pk %}" class="btn btn-sm btn-warning">
+                    <i class="fa-solid fa-bed me-1"></i> Admit Bed
+                </a>
+                <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-sm btn-light">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="row g-3 mt-3 pt-3 border-top">
+            <div class="col-md-4">
+                <div class="small text-muted fw-semibold">KNOWN ALLERGIES</div>
+                <div class="text-danger fw-semibold small mt-1">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> {{ patient.allergies|default:"None Reported" }}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="small text-muted fw-semibold">EMERGENCY CONTACT</div>
+                <div class="text-dark small mt-1">
+                    {{ patient.emergency_contact|default:"N/A" }} &bull; {{ patient.emergency_phone|default:"N/A" }}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="small text-muted fw-semibold">RESIDENTIAL ADDRESS</div>
+                <div class="text-dark small mt-1 text-truncate">
+                    {{ patient.address|default:"Not recorded" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Health Chart Tabs -->
+<div class="card-modern">
+    <div class="card-header-modern p-0 bg-light">
+        <ul class="nav nav-tabs border-0 px-3 pt-2" id="patientTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active fw-semibold" id="records-tab" data-bs-toggle="tab" data-bs-target="#records" type="button">
+                    <i class="fa-solid fa-file-waveform me-1 text-primary"></i> Medical History ({{ medical_records.count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="appts-tab" data-bs-toggle="tab" data-bs-target="#appts" type="button">
+                    <i class="fa-solid fa-calendar-check me-1 text-info"></i> Appointments ({{ appointments.count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="rx-tab" data-bs-toggle="tab" data-bs-target="#rx" type="button">
+                    <i class="fa-solid fa-prescription-bottle-medical me-1 text-success"></i> Prescriptions ({{ prescriptions.count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="labs-tab" data-bs-toggle="tab" data-bs-target="#labs" type="button">
+                    <i class="fa-solid fa-flask-vial me-1 text-warning"></i> Lab Reports ({{ lab_reports.count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="beds-tab" data-bs-toggle="tab" data-bs-target="#beds" type="button">
+                    <i class="fa-solid fa-bed me-1 text-danger"></i> Inpatient Admissions ({{ admissions.count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="billing-tab" data-bs-toggle="tab" data-bs-target="#billing" type="button">
+                    <i class="fa-solid fa-file-invoice-dollar me-1 text-secondary"></i> Invoices ({{ bills.count }})
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body-modern p-4">
+        <div class="tab-content" id="patientTabContent">
+            <!-- Medical Records Tab -->
+            <div class="tab-pane fade show active" id="records" role="tabpanel">
+                {% for r in medical_records %}
+                <div class="border rounded-3 p-3 mb-3 bg-light bg-opacity-50">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="fw-bold text-dark">
+                            <i class="fa-regular fa-calendar-days text-primary me-1"></i> Visit on {{ r.record_date|date:"F d, Y" }}
+                            &bull; <span class="text-muted fw-normal">Attending: Dr. {{ r.doctor.name|default:"Attending Physician" }}</span>
+                        </div>
+                        <a href="{% url 'medical_record_detail' r.pk %}" class="btn btn-sm btn-outline-primary py-0">View EHR</a>
+                    </div>
+                    <div class="row g-2 small mb-2">
+                        <div class="col-md-2"><span class="text-muted">BP:</span> <strong>{{ r.blood_pressure|default:"-" }}</strong></div>
+                        <div class="col-md-2"><span class="text-muted">Pulse:</span> <strong>{{ r.heart_rate|default:"-" }} bpm</strong></div>
+                        <div class="col-md-2"><span class="text-muted">Temp:</span> <strong>{{ r.temperature|default:"-" }} °F</strong></div>
+                        <div class="col-md-2"><span class="text-muted">Weight:</span> <strong>{{ r.weight|default:"-" }} kg</strong></div>
+                        <div class="col-md-2"><span class="text-muted">BMI:</span> <strong>{{ r.bmi|default:"-" }}</strong></div>
+                    </div>
+                    <div class="small"><strong class="text-dark">Diagnosis:</strong> <span class="text-primary fw-semibold">{{ r.diagnosis }}</span></div>
+                    <div class="small text-muted mt-1"><strong>Treatment & Notes:</strong> {{ r.treatment_notes }}</div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">
+                    <i class="fa-solid fa-notes-medical fs-2 d-block mb-2 text-secondary"></i>
+                    No clinical medical records recorded yet for this patient.
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Appointments Tab -->
+            <div class="tab-pane fade" id="appts" role="tabpanel">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Appt #</th>
+                            <th>Doctor / Dept</th>
+                            <th>Date & Time</th>
+                            <th>Reason</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in appointments %}
+                        <tr>
+                            <td><span class="badge badge-pill badge-primary font-monospace">{{ a.appointment_number }}</span></td>
+                            <td>Dr. {{ a.doctor.name }} ({{ a.doctor.specialization }})</td>
+                            <td>{{ a.date|date:"M d, Y" }} at {{ a.time|time:"h:i A" }}</td>
+                            <td>{{ a.reason }}</td>
+                            <td><span class="badge badge-pill {% if a.priority == 'Emergency' or a.priority == 'High' %}badge-danger{% else %}badge-info{% endif %}">{{ a.priority }}</span></td>
+                            <td><span class="badge badge-pill {% if a.status == 'Confirmed' %}badge-success{% elif a.status == 'Completed' %}badge-primary{% elif a.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{ a.status }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center py-3 text-muted">No appointments found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Prescriptions Tab -->
+            <div class="tab-pane fade" id="rx" role="tabpanel">
+                {% for rx in prescriptions %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <span class="badge badge-pill badge-success font-monospace">{{ rx.prescription_number }}</span>
+                            <span class="ms-2 fw-bold text-dark">Prescribed by Dr. {{ rx.doctor.name }} on {{ rx.date }}</span>
+                        </div>
+                        <a href="{% url 'prescription_detail' rx.pk %}" class="btn btn-sm btn-outline-success py-0">View / Print RX</a>
+                    </div>
+                    <div class="small mb-2"><strong>Diagnosis:</strong> {{ rx.diagnosis }}</div>
+                    <ul class="list-unstyled mb-0 small">
+                        {% for item in rx.items.all %}
+                        <li class="py-1 border-bottom d-flex justify-content-between">
+                            <span><i class="fa-solid fa-pills text-success me-1"></i> <strong>{{ item.medicine.name }}</strong> ({{ item.dosage }}) &bull; {{ item.frequency }} for {{ item.duration }}</span>
+                            <span class="text-muted">{{ item.instructions|default:"" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">No prescriptions created yet.</div>
+                {% endfor %}
+            </div>
+
+            <!-- Lab Reports Tab -->
+            <div class="tab-pane fade" id="labs" role="tabpanel">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Report #</th>
+                            <th>Test Name</th>
+                            <th>Ordered Date</th>
+                            <th>Result</th>
+                            <th>Normal Range</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in lab_reports %}
+                        <tr>
+                            <td><span class="badge badge-pill badge-primary font-monospace">{{ rep.report_number }}</span></td>
+                            <td class="fw-bold">{{ rep.test.name }}</td>
+                            <td>{{ rep.request_date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if rep.result_value %}
+                                <span class="fw-bold {% if rep.is_normal %}text-success{% else %}text-danger{% endif %}">{{ rep.result_value }} {{ rep.test.unit }}</span>
+                                {% else %}<span class="text-muted">Awaiting test</span>{% endif %}
+                            </td>
+                            <td class="text-muted small">{{ rep.test.normal_range }}</td>
+                            <td><span class="badge badge-pill {% if rep.status == 'Completed' %}badge-success{% else %}badge-warning{% endif %}">{{ rep.status }}</span></td>
+                            <td><a href="{% url 'lab_report_detail' rep.pk %}" class="btn btn-sm btn-light"><i class="fa-solid fa-print text-primary"></i></a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center py-3 text-muted">No lab reports requested.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Inpatient Bed Admissions Tab -->
+            <div class="tab-pane fade" id="beds" role="tabpanel">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Admission #</th>
+                            <th>Bed Number</th>
+                            <th>Ward / Type</th>
+                            <th>Admitted Date</th>
+                            <th>Discharged Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for adm in admissions %}
+                        <tr>
+                            <td><span class="badge badge-pill badge-primary font-monospace">{{ adm.admission_number }}</span></td>
+                            <td class="fw-bold text-dark">{{ adm.bed.bed_number }}</td>
+                            <td>{{ adm.bed.ward }} ({{ adm.bed.bed_type }})</td>
+                            <td>{{ adm.admission_date|date:"M d, Y H:i" }}</td>
+                            <td>{{ adm.discharge_date|date:"M d, Y H:i"|default:"Currently Admitted" }}</td>
+                            <td><span class="badge badge-pill {% if adm.status == 'Admitted' %}badge-danger{% else %}badge-secondary{% endif %}">{{ adm.status }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center py-3 text-muted">No inpatient hospital admissions on record.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Invoices Tab -->
+            <div class="tab-pane fade" id="billing" role="tabpanel">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Date</th>
+                            <th>Total Amount</th>
+                            <th>Paid Amount</th>
+                            <th>Due Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bills %}
+                        <tr>
+                            <td><span class="badge badge-pill badge-primary font-monospace">{{ b.invoice_number }}</span></td>
+                            <td>{{ b.bill_date|date:"M d, Y" }}</td>
+                            <td class="fw-bold text-dark">Rs. {{ b.total_amount }}</td>
+                            <td class="text-success">Rs. {{ b.paid_amount }}</td>
+                            <td class="text-danger fw-semibold">Rs. {{ b.due_amount }}</td>
+                            <td><span class="badge badge-pill {% if b.payment_status == 'Paid' %}badge-success{% elif b.payment_status == 'Partial' %}badge-warning{% else %}badge-danger{% endif %}">{{ b.payment_status }}</span></td>
+                            <td><a href="{% url 'bill_detail' b.pk %}" class="btn btn-sm btn-light"><i class="fa-solid fa-file-invoice text-primary"></i> Invoice</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center py-3 text-muted">No billing invoices found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Enter Lab Results - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-microscope text-warning"></i> Enter Diagnostic Results
+                </h5>
+                <span class="badge badge-pill badge-primary font-monospace">{{ report.report_number }}</span>
+            </div>
+            <div class="card-body-modern p-4">
+                <!-- Test Meta Info -->
+                <div class="p-3 bg-light rounded-3 mb-4">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <span class="text-muted small">Patient:</span>
+                            <strong class="text-dark">{{ report.patient.name }}</strong> ({{ report.patient.patient_id }})
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted small">Ordering Doctor:</span>
+                            <strong class="text-dark">Dr. {{ report.doctor.name }}</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted small">Test Name:</span>
+                            <strong class="text-primary">{{ report.test.name }}</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted small">Reference Normal Range:</span>
+                            <strong class="text-dark font-monospace">{{ report.test.normal_range }} {{ report.test.unit }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold text-muted">Measured Result Value *</label>
+                            {{ form.result_value }}
+                            <div class="form-text small">Unit of measurement: <strong>{{ report.test.unit|default:"Standard Units" }}</strong></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted">Report Status</label>
+                            {{ form.status }}
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch p-3 bg-light rounded-3">
+                                {{ form.is_normal }}
+                                <label class="form-check-label fw-bold text-dark ms-2" for="id_is_normal">
+                                    Result within Normal Reference Range (Uncheck if Abnormal / High Risk)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-muted">Technician Remarks / Microscopic Observations</label>
+                            {{ form.technician_remarks }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{% url 'lab_report_list' %}" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary-smart">
+                            <i class="fa-solid fa-check me-1"></i> Verify & Save Lab Results
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Clinical Departments - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-building-user text-primary me-2"></i> Clinical Departments</h3>
+        <p class="text-muted small mb-0">Manage hospital medical wings, specialties, and departmental units.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern"><i class="fa-solid fa-plus text-success"></i> Add New Department</h5>
+            </div>
+            <div class="card-body-modern p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Department Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">FontAwesome Icon Class</label>
+                        {{ form.icon }}
+                        <div class="form-text small">e.g. fa-heartbeat, fa-stethoscope, fa-brain, fa-bone, fa-eye</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-smart w-100 mt-2">
+                        <i class="fa-solid fa-save me-1"></i> Create Department
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern"><i class="fa-solid fa-list text-secondary"></i> Existing Departments ({{ departments.count }})</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Icon</th>
+                            <th>Department Name</th>
+                            <th>Description</th>
+                            <th>Active Doctors</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in departments %}
+                        <tr>
+                            <td>
+                                <div class="stat-icon primary" style="width: 36px; height: 36px; font-size: 1rem;">
+                                    <i class="fa-solid {{ dept.icon|default:'fa-hospital' }}"></i>
+                                </div>
+                            </td>
+                            <td>
+                                <strong class="text-dark">{{ dept.name }}</strong>
+                            </td>
+                            <td class="small text-muted">{{ dept.description|default:"No description provided" }}</td>
+                            <td>
+                                <span class="badge badge-pill badge-primary">{{ dept.doctors.count }} Doctors</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No departments created yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

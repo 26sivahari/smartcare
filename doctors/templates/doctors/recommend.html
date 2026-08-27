@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCare - Department Recommendation</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 40px; display: flex; justify-content: center; }
+        .box { background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 550px; width: 100%; }
+        h2 { color: #0f172a; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; }
+        textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; resize: vertical; }
+        button { background-color: #2563eb; color: white; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        button:hover { background-color: #1d4ed8; }
+        .result-panel { margin-top: 25px; padding: 20px; border-radius: 8px; background-color: #f0fdf4; border: 1px solid #bbf7d0; display: none; }
+        .dept-title { font-size: 22px; font-weight: 700; color: #166534; display: block; margin-bottom: 15px; }
+        .doc-item { background: white; padding: 10px; border-radius: 6px; margin-bottom: 8px; border: 1px solid #e2e8f0; font-size: 14px; color: #334155; }
+        .disclaimer { font-size: 11px; color: #64748b; margin-top: 25px; background: #fff7ed; padding: 12px; border-left: 4px solid #f97316; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Smart Department Consultant Finder</h2>
+    <form id="recommendForm">
+        <label style="display:block; font-weight:600; margin-bottom:8px; color:#475569;">Describe Patient Symptoms</label>
+        <textarea id="symptomsText" rows="3" required placeholder="Describe symptoms (e.g., Chest discomfort, breathing difficulty)...">Chest discomfort and breathing difficulty</textarea>
+        <button type="submit">Analyze & Find Doctors</button>
+    </form>
+
+    <div id="resultPanel" class="result-panel">
+        <span style="font-size:12px; font-weight:600; color:#16a34a;">MATCHED CLINICAL UNIT</span>
+        <span id="deptBadge" class="dept-title"></span>
+        
+        <label style="display:block; font-weight:600; margin-bottom:8px; color:#334155; font-size:13px;">AVAILABLE ON-DUTY SPECIALISTS</label>
+        <div id="doctorsList"></div>
+    </div>
+
+    <div class="disclaimer">
+        <strong>⚠️ Clinical Support Routing System Notice:</strong><br>
+        This tracking portal suggests hospital specialties based on primary symptoms mapping keyword arrays. It functions strictly as an operational guidance layout and does not replace professional clinical choices.
+    </div>
+</div>
+
+<script>
+document.getElementById('recommendForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const panel = document.getElementById('resultPanel');
+    const deptBadge = document.getElementById('deptBadge');
+    const docList = document.getElementById('doctorsList');
+    panel.style.display = 'none';
+    docList.innerHTML = '';
+
+    const payload = { symptoms: document.getElementById('symptomsText').value };
+
+    try {
+        const response = await fetch('/doctors/recommend/suggest/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            deptBadge.innerText = data.recommended_department;
+            
+            data.doctors.forEach(doc => {
+                const div = document.createElement('div');
+                div.className = 'doc-item';
+                div.innerHTML = `<strong>${doc.name}</strong><br>Specialty: ${doc.specialty} | Schedule: ${doc.schedule}`;
+                docList.appendChild(div);
+            });
+            
+            panel.style.display = 'block';
+        } else {
+            alert("Error finding matching unit: " + data.error);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Unable to establish network link to department backend server.");
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-user-gear text-primary"></i> Account Profile & Settings
+                </h5>
+                <span class="badge badge-pill badge-primary">{{ current_user_role }}</span>
+            </div>
+            <div class="card-body-modern">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="d-flex align-items-center gap-4 mb-4 pb-3 border-bottom">
+                        <div class="user-avatar-badge" style="width: 70px; height: 70px; font-size: 2rem;">
+                            {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-0 text-dark">{{ request.user.get_full_name|default:request.user.username }}</h4>
+                            <div class="text-muted small">Username: @{{ request.user.username }} &bull; Role: {{ current_user_role }}</div>
+                            <div class="text-muted small">Member since {{ request.user.date_joined|date:"M d, Y" }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ request.user.first_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ request.user.last_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Email Address</label>
+                            <input type="email" name="email" class="form-control" value="{{ request.user.email }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-muted">Residential Address</label>
+                            {{ form.address }}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-2 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary-smart">
+                            <i class="fa-solid fa-save me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

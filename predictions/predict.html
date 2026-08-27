@@ -1,0 +1,53 @@
+<form id="riskForm">
+    <!-- Input Fields for the 7 parameters -->
+    <input type="number" id="age" placeholder="Age" required>
+    <input type="number" step="0.1" id="bmi" placeholder="BMI" required>
+    <input type="number" id="blood_pressure" placeholder="Blood Pressure" required>
+    <input type="number" id="glucose" placeholder="Glucose" required>
+    <input type="number" id="heart_rate" placeholder="Heart Rate" required>
+    
+    <select id="smoking">
+        <option value="0">Non-Smoker</option>
+        <option value="1">Smoker</option>
+    </select>
+    
+    <select id="family_history">
+        <option value="0">No Family History</option>
+        <option value="1">Has Family History</option>
+    </select>
+    
+    <button type="submit">Evaluate Risk Profile</button>
+</form>
+
+<!-- Dynamic Output Presentation Area -->
+<div id="resultDisplay" style="margin-top: 20px; font-weight: bold;"></div>
+
+<!-- ⚠️ MANDATORY DECISION SUPPORT DISCLAIMER -->
+<div style="background: #fff3cd; color: #856404; padding: 15px; margin-top: 20px; border-radius: 5px;">
+    <strong>Clinical Decision Support Notice:</strong> This tool utilizes a statistical classification model to estimate health risks based on historical data trends. It provides decision support information for clinicians and does NOT provide an automated medical diagnosis. Make sure to double-check the physical label and patient chart to confirm this information.
+</div>
+
+<script>
+document.getElementById('riskForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {
+        age: document.getElementById('age').value,
+        bmi: document.getElementById('bmi').value,
+        blood_pressure: document.getElementById('blood_pressure').value,
+        glucose: document.getElementById('glucose').value,
+        heart_rate: document.getElementById('heart_rate').value,
+        smoking: document.getElementById('smoking').value,
+        family_history: document.getElementById('family_history').value,
+    };
+    
+    const response = await fetch('/predictions/predict/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    
+    document.getElementById('resultDisplay').innerText = 
+        `Estimated Risk: ${result.estimated_risk} (${result.risk_score})`;
+});
+</script>

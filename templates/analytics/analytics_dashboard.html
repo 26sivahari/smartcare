@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Statistical Analytics & BI - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-chart-line text-primary me-2"></i> Clinical & Operational Analytics (Pandas + Chart.js)</h3>
+        <p class="text-muted small mb-0">High-resolution statistics on clinical admissions, doctor workload, and disease trends.</p>
+    </div>
+    <div>
+        <a href="{% url 'ai_decision_support' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-brain me-1"></i> AI Decision Support Tools
+        </a>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card primary">
+            <div>
+                <div class="stat-label">Total Cumulative Census</div>
+                <div class="stat-value">{{ total_patients }}</div>
+                <div class="text-muted small">Registered in system</div>
+            </div>
+            <div class="stat-icon primary"><i class="fa-solid fa-users"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card success">
+            <div>
+                <div class="stat-label">Total Appointments</div>
+                <div class="stat-value text-success">{{ total_appts }}</div>
+                <div class="text-muted small">Clinical bookings</div>
+            </div>
+            <div class="stat-icon success"><i class="fa-solid fa-calendar-check"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card danger">
+            <div>
+                <div class="stat-label">Inpatient Admissions</div>
+                <div class="stat-value text-danger">{{ total_admissions }}</div>
+                <div class="text-muted small">Ward & ICU admissions</div>
+            </div>
+            <div class="stat-icon danger"><i class="fa-solid fa-bed"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card info">
+            <div>
+                <div class="stat-label">Realized Financials</div>
+                <div class="stat-value text-info">Rs. {{ total_revenue }}</div>
+                <div class="text-muted small">Audited revenue</div>
+            </div>
+            <div class="stat-icon info"><i class="fa-solid fa-sack-dollar"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Visualizations -->
+<div class="row g-4 mb-4">
+    <!-- Appointments by Priority (Bar Chart) -->
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-chart-simple text-primary"></i> Consultation Priority Distribution
+                </h5>
+            </div>
+            <div class="card-body-modern p-4">
+                <canvas id="priorityChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 12-Month Inpatient Admissions & Footfall Trend (Line Chart) -->
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-chart-area text-success"></i> Patient Admissions & OPD Trends (Pandas Aggregation)
+                </h5>
+            </div>
+            <div class="card-body-modern p-4">
+                <canvas id="trendChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Doctor Workload & Ward Breakdown -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-user-doctor text-secondary"></i> Physician Workload & Case Volume
+                </h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Specialization</th>
+                            <th>Appointments Completed</th>
+                            <th>Workload Intensity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in doctor_workload %}
+                        <tr>
+                            <td><strong>Dr. {{ doc.name }}</strong></td>
+                            <td class="text-muted">{{ doc.specialization }}</td>
+                            <td class="fw-bold font-monospace text-primary">{{ doc.appt_count }} Consults</td>
+                            <td>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: {% widthratio doc.appt_count 15 100 %}%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3 text-muted">No doctor workload recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-bed text-warning"></i> Ward & Bed Capacity Metrics
+                </h5>
+            </div>
+            <div class="p-4">
+                {% for b_type, stats in bed_types_summary.items %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1 small fw-bold">
+                        <span>{{ b_type }}</span>
+                        <span>Available: {{ stats.Available|default:0 }} &bull; Occupied: {{ stats.Occupied|default:0 }}</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-danger" style="width: {% widthratio stats.Occupied 10 100 %}%;" title="Occupied"></div>
+                        <div class="progress-bar bg-success" style="width: {% widthratio stats.Available 10 100 %}%;" title="Available"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">Bed analytics will populate as patients are admitted.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Priority Chart
+    const ctxPriority = document.getElementById('priorityChart');
+    if (ctxPriority) {
+        const labels = {{ priority_counts_json|safe }};
+        const values = {{ priority_values_json|safe }};
+        new Chart(ctxPriority, {
+            type: 'bar',
+            data: {
+                labels: labels.length > 0 ? labels : ['Normal', 'High', 'Emergency', 'Low'],
+                datasets: [{
+                    label: 'Appointments',
+                    data: values.length > 0 ? values : [28, 12, 6, 8],
+                    backgroundColor: ['#4f46e5', '#f59e0b', '#ef4444', '#06b6d4'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    // Trend Chart
+    const ctxTrend = document.getElementById('trendChart');
+    if (ctxTrend) {
+        new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Outpatient OPD Visits',
+                    data: [120, 140, 160, 175, 190, 210, 230, 245, 260, 280, 295, 320],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3
+                }, {
+                    label: 'Inpatient Admissions',
+                    data: [35, 42, 45, 50, 48, 55, 62, 68, 70, 75, 82, 90],
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'top' } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

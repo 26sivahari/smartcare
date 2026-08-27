@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Inpatient Admissions - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-bed text-primary me-2"></i> Inpatient Admissions Log</h3>
+        <p class="text-muted small mb-0">Record of current and past inpatient hospital admissions, ward allocations, and discharges.</p>
+    </div>
+    <div>
+        <a href="{% url 'admit_patient' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> Admit New Patient
+        </a>
+        <a href="{% url 'bed_grid' %}" class="btn btn-light ms-1">
+            <i class="fa-solid fa-grip me-1"></i> Visual Bed Grid
+        </a>
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-list-check text-secondary"></i> All Inpatient Records ({{ admissions.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Admission #</th>
+                    <th>Patient Name</th>
+                    <th>Bed / Ward</th>
+                    <th>Admitted Date</th>
+                    <th>Discharge Date</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in admissions %}
+                <tr>
+                    <td><span class="badge badge-pill badge-primary font-monospace">{{ a.admission_number }}</span></td>
+                    <td>
+                        <a href="{% url 'patient_detail' a.patient.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                            {{ a.patient.name }}
+                        </a>
+                        <div class="text-muted small">{{ a.patient.patient_id }}</div>
+                    </td>
+                    <td>
+                        <strong class="text-dark">{{ a.bed.bed_number }}</strong> ({{ a.bed.bed_type }})
+                        <div class="text-muted small">{{ a.bed.ward }}</div>
+                    </td>
+                    <td>{{ a.admission_date|date:"M d, Y H:i" }}</td>
+                    <td>{{ a.discharge_date|date:"M d, Y H:i"|default:"In Hospital" }}</td>
+                    <td><span class="badge badge-pill badge-info">{{ a.total_days }} Days</span></td>
+                    <td>
+                        <span class="badge badge-pill {% if a.status == 'Admitted' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ a.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if a.status == 'Admitted' %}
+                        <a href="{% url 'discharge_patient' a.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Discharge
+                        </a>
+                        {% else %}
+                        <span class="text-muted small">Discharged</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">No inpatient admissions recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

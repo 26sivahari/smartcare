@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Prescription {{ prescription.prescription_number }} - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <!-- Header Actions -->
+            <div class="card-header-modern bg-light">
+                <div>
+                    <h5 class="card-title-modern text-dark">
+                        <i class="fa-solid fa-file-prescription text-success"></i> Electronic Prescription (e-RX)
+                    </h5>
+                    <span class="badge badge-pill badge-primary font-monospace">{{ prescription.prescription_number }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-print me-1"></i> Print RX
+                    </button>
+                    {% if current_user_role == 'Pharmacist' or current_user_role == 'Admin' %}
+                        {% if prescription.status == 'Pending' %}
+                        <a href="{% url 'dispense_prescription' prescription.pk %}" class="btn btn-sm btn-success" onclick="return confirm('Dispense this prescription and deduct pharmacy stock?')">
+                            <i class="fa-solid fa-pills me-1"></i> Dispense Medication
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-body-modern p-4 p-md-5">
+                <!-- Hospital Header -->
+                <div class="text-center border-bottom pb-3 mb-4">
+                    <h3 class="fw-bold text-primary mb-1">SMARTCARE HOSPITAL</h3>
+                    <div class="text-muted small">Center for Advanced Healthcare & Clinical Excellence &bull; Emergency 24x7: (080) 2444-9999</div>
+                </div>
+
+                <!-- Doctor & Patient Info Bar -->
+                <div class="row g-3 mb-4 pb-4 border-bottom">
+                    <div class="col-sm-6 border-end">
+                        <div class="text-muted small fw-bold">PATIENT DETAILS</div>
+                        <h5 class="fw-bold text-dark mt-1 mb-0">{{ prescription.patient.name }}</h5>
+                        <div class="text-muted small">
+                            ID: <span class="font-monospace text-primary fw-bold">{{ prescription.patient.patient_id }}</span> &bull;
+                            Age: {{ prescription.patient.age|default:"N/A" }} &bull;
+                            Gender: {{ prescription.patient.gender }}
+                        </div>
+                        <div class="text-danger small mt-1">Allergies: {{ prescription.patient.allergies|default:"None Reported" }}</div>
+                    </div>
+                    <div class="col-sm-6 ps-sm-4">
+                        <div class="text-muted small fw-bold">PRESCRIBING PHYSICIAN</div>
+                        <h5 class="fw-bold text-dark mt-1 mb-0">Dr. {{ prescription.doctor.name }}</h5>
+                        <div class="text-muted small">{{ prescription.doctor.specialization }} &bull; {{ prescription.doctor.qualification }}</div>
+                        <div class="text-muted small mt-1">Date: <strong>{{ prescription.date|date:"F d, Y" }}</strong></div>
+                    </div>
+                </div>
+
+                <!-- Diagnosis -->
+                <div class="mb-4">
+                    <div class="small text-muted fw-bold mb-1">DIAGNOSIS / CLINICAL IMPRESSION:</div>
+                    <div class="p-2 bg-light rounded text-dark fw-bold">{{ prescription.diagnosis }}</div>
+                </div>
+
+                <!-- RX Symbol & Medication Table -->
+                <div class="mb-4">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="fs-4 fw-bold font-monospace text-primary">℞</span>
+                        <h6 class="fw-bold text-dark mb-0">Prescribed Medications</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Medicine Name</th>
+                                    <th>Dosage</th>
+                                    <th>Frequency</th>
+                                    <th>Duration</th>
+                                    <th>Quantity</th>
+                                    <th>Instructions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in prescription.items.all %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <strong class="text-dark">{{ item.medicine.name }}</strong>
+                                        {% if item.medicine.generic_name %}<div class="text-muted small">({{ item.medicine.generic_name }})</div>{% endif %}
+                                    </td>
+                                    <td>{{ item.dosage }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ item.frequency }}</span></td>
+                                    <td>{{ item.duration }}</td>
+                                    <td class="fw-bold text-center">{{ item.quantity }}</td>
+                                    <td class="small text-muted">{{ item.instructions|default:"-" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-3 text-muted">No items recorded in this prescription.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% if prescription.general_instructions %}
+                <div class="mb-4">
+                    <div class="small text-muted fw-bold mb-1">GENERAL ADVICE / PRECAUTIONS:</div>
+                    <div class="p-3 bg-light rounded text-muted small">{{ prescription.general_instructions }}</div>
+                </div>
+                {% endif %}
+
+                <!-- Dispense Status & Signature -->
+                <div class="d-flex justify-content-between align-items-end mt-5 pt-4 border-top">
+                    <div>
+                        <div class="small text-muted">Status:</div>
+                        <span class="badge badge-pill {% if prescription.status == 'Dispensed' %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ prescription.status }}
+                        </span>
+                        {% if prescription.dispensed_date %}
+                        <div class="text-muted small mt-1">Dispensed at: {{ prescription.dispensed_date|date:"M d, Y H:i" }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="text-center">
+                        <div class="border-bottom pb-2 font-monospace fw-bold text-dark" style="width: 180px;">
+                            Dr. {{ prescription.doctor.name }}
+                        </div>
+                        <div class="text-muted small mt-1">Authorized Medical Officer</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Bed & Ward Management - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-bed-pulse text-primary me-2"></i> Inpatient Bed & Ward Manager</h3>
+        <p class="text-muted small mb-0">Live hospital ward occupancy, ICU allocation, and real-time bed tracking.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admit_patient' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-user-plus me-1"></i> Admit Inpatient
+        </a>
+        <a href="{% url 'admission_list' %}" class="btn btn-light">
+            <i class="fa-solid fa-list-check me-1"></i> Active Admissions
+        </a>
+        {% if current_user_role == 'Admin' %}
+        <a href="{% url 'bed_create' %}" class="btn btn-light">
+            <i class="fa-solid fa-plus me-1"></i> Add Bed
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Bed Occupancy KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card primary">
+            <div>
+                <div class="stat-label">Total Beds</div>
+                <div class="stat-value">{{ total_beds }}</div>
+                <div class="text-muted small">Hospital Capacity</div>
+            </div>
+            <div class="stat-icon primary"><i class="fa-solid fa-bed"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card success">
+            <div>
+                <div class="stat-label">Available / Vacant</div>
+                <div class="stat-value text-success">{{ available_beds }}</div>
+                <div class="text-muted small">Ready for Admission</div>
+            </div>
+            <div class="stat-icon success"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card danger">
+            <div>
+                <div class="stat-label">Occupied</div>
+                <div class="stat-value text-danger">{{ occupied_beds }}</div>
+                <div class="text-muted small">{{ occupancy_rate }}% Occupancy</div>
+            </div>
+            <div class="stat-icon danger"><i class="fa-solid fa-hospital-user"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card warning">
+            <div>
+                <div class="stat-label">Maintenance</div>
+                <div class="stat-value text-warning">{{ maintenance_beds }}</div>
+                <div class="text-muted small">Sanitization / Repairs</div>
+            </div>
+            <div class="stat-icon warning"><i class="fa-solid fa-broom"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Controls -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern py-3">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <select name="type" class="form-select">
+                    <option value="">All Ward Types (ICU, General, Private...)</option>
+                    {% for type_val, type_name in bed_types %}
+                    <option value="{{ type_val }}" {% if selected_type == type_val %}selected{% endif %}>{{ type_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">All Bed Statuses</option>
+                    <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available Only</option>
+                    <option value="Occupied" {% if selected_status == 'Occupied' %}selected{% endif %}>Occupied Only</option>
+                    <option value="Maintenance" {% if selected_status == 'Maintenance' %}selected{% endif %}>Maintenance Only</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter me-1"></i> Filter Beds</button>
+                {% if selected_type or selected_status %}
+                <a href="{% url 'bed_grid' %}" class="btn btn-light"><i class="fa-solid fa-rotate-left"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Visual Interactive Bed Grid -->
+<div class="row g-3">
+    {% for b in beds %}
+    <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="bed-card {% if b.status == 'Available' %}available{% elif b.status == 'Occupied' %}occupied{% else %}maintenance{% endif %} h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="fw-bold text-dark font-monospace mb-0">{{ b.bed_number }}</h5>
+                        <span class="badge badge-pill badge-secondary small mt-1">{{ b.bed_type }}</span>
+                    </div>
+                    <div>
+                        {% if b.status == 'Available' %}
+                        <span class="badge badge-pill badge-success"><i class="fa-solid fa-circle me-1" style="font-size: 0.5rem;"></i> Vacant</span>
+                        {% elif b.status == 'Occupied' %}
+                        <span class="badge badge-pill badge-danger"><i class="fa-solid fa-circle me-1" style="font-size: 0.5rem;"></i> In Use</span>
+                        {% else %}
+                        <span class="badge badge-pill badge-warning"><i class="fa-solid fa-wrench me-1"></i> Maint.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="small text-muted mb-2">
+                    <div><i class="fa-solid fa-layer-group me-1"></i> {{ b.ward }} &bull; {{ b.floor }}</div>
+                    <div><i class="fa-solid fa-tag me-1 text-success"></i> <strong>Rs. {{ b.daily_charge }}</strong> / day</div>
+                </div>
+
+                {% if b.status == 'Occupied' %}
+                    {% with adm=b.admissions.last %}
+                        {% if adm and adm.status == 'Admitted' %}
+                        <div class="p-2 bg-white rounded border small mt-2">
+                            <div class="fw-bold text-dark text-truncate">{{ adm.patient.name }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Since {{ adm.admission_date|date:"M d" }} &bull; {{ adm.total_days }} days</div>
+                        </div>
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+            </div>
+
+            <div class="pt-3 mt-2 border-top d-flex gap-1">
+                {% if b.status == 'Available' %}
+                <a href="{% url 'admit_patient_bed' b.pk %}" class="btn btn-sm btn-success w-100">
+                    <i class="fa-solid fa-user-plus me-1"></i> Admit
+                </a>
+                {% elif b.status == 'Occupied' %}
+                    {% with adm=b.admissions.last %}
+                        {% if adm and adm.status == 'Admitted' %}
+                        <a href="{% url 'discharge_patient' adm.pk %}" class="btn btn-sm btn-outline-danger w-100">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Discharge
+                        </a>
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+                <a href="{% url 'toggle_bed_maintenance' b.pk %}" class="btn btn-sm btn-light" title="Toggle Maintenance">
+                    <i class="fa-solid fa-wrench text-secondary"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card-modern text-center py-5 text-muted">
+            <i class="fa-solid fa-bed fs-1 d-block mb-2 text-secondary"></i>
+            No beds found matching the filter options.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

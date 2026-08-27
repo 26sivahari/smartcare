@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartCare - Patient Registration</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f8f9fa; padding: 30px;">
+    <div style="max-width: 500px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1);">
+        <h2 style="color: #007bff; text-align: center; margin-bottom: 20px;">🏥 SMARTCARE<br><span style="font-size: 16px; color: #555;">Patient Registration</span></h2>
+        <form method="POST">
+            {% csrf_token %}
+            <div style="line-height: 2.2;">
+                {{ form.as_p }}
+            </div>
+            <button type="submit" style="width: 100%; background: #28a745; color: white; padding: 12px; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 15px;">[ REGISTER ]</button>
+        </form>
+    </div>
+</body>
+</html>

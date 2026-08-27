@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Laboratory Diagnostic Tests Catalog - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-flask-vial text-primary me-2"></i> Diagnostic Tests & Pathology Catalog</h3>
+        <p class="text-muted small mb-0">Complete directory of blood tests, radiology, biochemistry panels, and cultures.</p>
+    </div>
+    {% if current_user_role == 'Admin' or current_user_role == 'Lab Staff' %}
+    <div>
+        <a href="{% url 'lab_test_create' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> Add New Diagnostic Test
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Category Filters Bar -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern py-3">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search test name or code...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="category" class="form-select">
+                    <option value="">All Diagnostic Categories</option>
+                    {% for cat_val, cat_name in categories %}
+                    <option value="{{ cat_val }}" {% if selected_category == cat_val %}selected{% endif %}>{{ cat_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+                {% if query or selected_category %}
+                <a href="{% url 'lab_test_catalog' %}" class="btn btn-light"><i class="fa-solid fa-rotate-left"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-microscope text-secondary"></i> Available Diagnostic Tests ({{ tests.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Test Code</th>
+                    <th>Test Name</th>
+                    <th>Category</th>
+                    <th>Sample Type</th>
+                    <th>Normal Reference Range</th>
+                    <th>Test Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tests %}
+                <tr>
+                    <td><span class="badge badge-pill badge-primary font-monospace">{{ t.test_code }}</span></td>
+                    <td>
+                        <strong class="text-dark">{{ t.name }}</strong>
+                        {% if t.description %}<div class="text-muted small">{{ t.description|truncatechars:60 }}</div>{% endif %}
+                    </td>
+                    <td><span class="badge badge-pill badge-secondary">{{ t.category }}</span></td>
+                    <td><span class="small fw-semibold text-dark"><i class="fa-solid fa-vial text-danger me-1"></i> {{ t.sample_type }}</span></td>
+                    <td class="small text-muted font-monospace">{{ t.normal_range }} {{ t.unit }}</td>
+                    <td class="fw-bold text-success">Rs. {{ t.price }}</td>
+                    <td>
+                        {% if current_user_role != 'Patient' %}
+                        <a href="{% url 'order_lab_test' %}?test={{ t.pk }}" class="btn btn-sm btn-primary-smart">
+                            <i class="fa-solid fa-cart-plus me-1"></i> Order Test
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">No diagnostic tests found in the catalog.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

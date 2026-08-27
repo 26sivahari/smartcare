@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctors & Medical Specialists - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-user-md text-primary me-2"></i> Doctors & Medical Specialists</h3>
+        <p class="text-muted small mb-0">Browse our team of board-certified clinical specialists and consultants.</p>
+    </div>
+    {% if current_user_role == 'Admin' %}
+    <div>
+        <a href="{% url 'doctor_create' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> Add New Doctor
+        </a>
+        <a href="{% url 'department_list' %}" class="btn btn-light ms-1">
+            <i class="fa-solid fa-building-user me-1"></i> Departments
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Search & Department Pills -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern py-3">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search doctor by name, specialization, or department...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="department" class="form-select">
+                    <option value="">All Clinical Departments</option>
+                    {% for d in departments %}
+                    <option value="{{ d.id }}" {% if selected_dept == d.id|stringformat:"i" %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter me-1"></i> Search</button>
+                {% if query or selected_dept %}
+                <a href="{% url 'doctor_list' %}" class="btn btn-light"><i class="fa-solid fa-rotate-left"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Doctor Grid Cards -->
+<div class="row g-4">
+    {% for doc in doctors %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card-modern h-100 d-flex flex-column justify-content-between p-4">
+            <div>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="user-avatar-badge" style="width: 56px; height: 56px; font-size: 1.5rem; background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0">Dr. {{ doc.name }}</h5>
+                        <div class="text-primary fw-semibold small">{{ doc.specialization }}</div>
+                        <span class="badge badge-pill badge-secondary small mt-1">
+                            <i class="fa-solid {{ doc.department.icon|default:'fa-heartbeat' }} me-1 text-primary"></i> {{ doc.department.name|default:"General Medicine" }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="small text-muted mb-3">
+                    <div class="mb-1"><i class="fa-solid fa-graduation-cap me-1 text-secondary"></i> {{ doc.qualification }} &bull; {{ doc.experience }} yrs exp</div>
+                    <div class="mb-1"><i class="fa-regular fa-clock me-1 text-warning"></i> {{ doc.availability }}</div>
+                    <div><i class="fa-solid fa-door-open me-1 text-info"></i> {{ doc.room_number }}</div>
+                </div>
+
+                <div class="p-2 rounded-3 bg-light d-flex justify-content-between align-items-center mb-3">
+                    <span class="small text-muted">Consultation Fee:</span>
+                    <strong class="text-success fs-6">Rs. {{ doc.consultation_fee }}</strong>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 pt-2 border-top">
+                <a href="{% url 'doctor_detail' doc.pk %}" class="btn btn-sm btn-light flex-grow-1">
+                    <i class="fa-solid fa-circle-info me-1"></i> View Profile
+                </a>
+                <a href="{% url 'book_appointment_doctor' doc.pk %}" class="btn btn-sm btn-primary-smart flex-grow-1">
+                    <i class="fa-solid fa-calendar-check me-1"></i> Book
+                </a>
+                {% if current_user_role == 'Admin' %}
+                <a href="{% url 'doctor_edit' doc.pk %}" class="btn btn-sm btn-light" title="Edit Doctor">
+                    <i class="fa-solid fa-pen text-secondary"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card-modern text-center py-5 text-muted">
+            <i class="fa-solid fa-user-doctor fs-1 d-block mb-2 text-secondary"></i>
+            No doctors found matching the selected criteria.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

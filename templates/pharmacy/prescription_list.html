@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Prescriptions - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-prescription-bottle-medical text-primary me-2"></i> Prescriptions & e-RX Orders</h3>
+        <p class="text-muted small mb-0">Electronic prescription records, dosage instructions, and pharmacy dispensing status.</p>
+    </div>
+    {% if current_user_role == 'Doctor' or current_user_role == 'Admin' %}
+    <div>
+        <a href="{% url 'create_prescription' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> Issue New Prescription
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-file-prescription text-secondary"></i> Prescription Orders ({{ prescriptions.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>RX #</th>
+                    <th>Date</th>
+                    <th>Patient Name</th>
+                    <th>Prescribing Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Medicines</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rx in prescriptions %}
+                <tr>
+                    <td><span class="badge badge-pill badge-primary font-monospace">{{ rx.prescription_number }}</span></td>
+                    <td class="text-muted small">{{ rx.date|date:"M d, Y" }}</td>
+                    <td>
+                        <a href="{% url 'patient_detail' rx.patient.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                            {{ rx.patient.name }}
+                        </a>
+                        <span class="badge badge-pill badge-secondary ms-1">{{ rx.patient.patient_id }}</span>
+                    </td>
+                    <td>Dr. {{ rx.doctor.name }}</td>
+                    <td><span class="fw-semibold text-primary">{{ rx.diagnosis }}</span></td>
+                    <td>
+                        <span class="badge badge-pill badge-info">{{ rx.items.count }} Medications</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-pill {% if rx.status == 'Dispensed' %}badge-success{% elif rx.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ rx.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'prescription_detail' rx.pk %}" class="btn btn-sm btn-light text-primary" title="View & Print RX">
+                            <i class="fa-solid fa-eye me-1"></i> View RX
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">No prescriptions issued yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCare - Smart Patient Triage</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 40px; display: flex; justify-content: center; }
+        .triage-container { background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 550px; width: 100%; }
+        h2 { color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-top: 0; }
+        .form-row { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; color: #475569; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { background-color: #0f172a; color: white; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: background 0.2s; }
+        button:hover { background-color: #334155; }
+        .output-panel { margin-top: 25px; padding: 20px; border-radius: 8px; text-align: center; display: none; }
+        .badge { font-size: 28px; font-weight: 800; letter-spacing: 1px; display: block; margin-top: 5px; }
+        .support-box { font-size: 12px; color: #64748b; margin-top: 25px; background: #f1f5f9; padding: 12px; border-left: 4px solid #94a3b8; border-radius: 4px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="triage-container">
+    <h2>Smart Patient Triage System</h2>
+    <form id="triageForm">
+        <div class="form-row">
+            <label for="age">Patient Age</label>
+            <input type="number" id="age" required min="0" max="125" value="45">
+        </div>
+        <div class="form-row">
+            <label for="spo2">Blood Oxygen Saturation (SpO₂ %)</label>
+            <input type="number" id="spo2" required min="50" max="100" value="88">
+        </div>
+        <div class="form-row">
+            <label for="heart_rate">Heart Rate (BPM)</label>
+            <input type="number" id="heart_rate" required min="30" max="250" value="125">
+        </div>
+        <div class="form-row">
+            <label for="breathing_diff">Experiencing Breathing Difficulty?</label>
+            <select id="breathing_diff">
+                <option value="yes" selected>Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="symptoms">Presenting Symptoms</label>
+            <textarea id="symptoms" rows="2" placeholder="e.g., dry cough, mild fever, chest congestion..."></textarea>
+        </div>
+        <div class="form-row">
+            <label for="existing_conditions">Known Chronic/Existing Conditions</label>
+            <input type="text" id="existing_conditions" value="none" placeholder="e.g., Diabetes, Hypertension, Asthma">
+        </div>
+        <button type="submit">Process Triage Priority</button>
+    </form>
+
+    <!-- Dynamic Assessment Output -->
+    <div id="outputPanel" class="output-panel">
+        <span style="color: #475569; font-size: 14px; font-weight: 600;">ASSIGNED INTAKE STATUS</span>
+        <span id="priorityBadge" class="badge"></span>
+    </div>
+
+    <!-- Mandatory Decision Support Disclaimer -->
+    <div class="support-box">
+        <strong>⚠️ Clinical Support System Notice:</strong><br>
+        This tracking interface outputs priority guidelines using structured vital threshold parameters. It is explicitly configured to support, not replace, physical clinical assessments and nurse/physician judgment.
+    </div>
+</div>
+
+<script>
+document.getElementById('triageForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const panel = document.getElementById('outputPanel');
+    const badge = document.getElementById('priorityBadge');
+    panel.style.display = 'none';
+
+    const payload = {
+        age: document.getElementById('age').value,
+        spo2: document.getElementById('spo2').value,
+        heart_rate: document.getElementById('heart_rate').value,
+        breathing_difficulty: document.getElementById('breathing_diff').value,
+        symptoms: document.getElementById('symptoms').value,
+        existing_conditions: document.getElementById('existing_conditions').value
+    };
+
+    try {
+        const response = await fetch('/patients/triage/evaluate/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            badge.innerText = `${data.priority} PRIORITY`;
+            panel.style.backgroundColor = `${data.badge_color}15`; // Light background tint
+            badge.style.color = data.badge_color;
+            panel.style.display = 'block';
+        } else {
+            alert("Error computing triage profile: " + data.error);
+        }
+    } catch (err) {
+        console.error("Network communication failure:", err);
+        alert("Unable to establish communication with the triage backend server.");
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCare - Hospital Assistant Chat</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f1f5f9; margin: 0; padding: 40px; display: flex; justify-content: center; }
+        .chat-container { width: 100%; max-width: 600px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; height: 600px; }
+        .chat-header { background: #0f172a; color: white; padding: 20px; font-weight: bold; font-size: 18px; border-bottom: 1px solid #e2e8f0; }
+        .chat-box { flex: 1; padding: 20px; overflow-y: auto; background: #fafafa; display: flex; flex-direction: column; gap: 15px; }
+        .msg { max-width: 80%; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+        .msg-user { background: #2563eb; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg-bot { background: #e2e8f0; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .input-row { display: flex; padding: 15px; background: white; border-top: 1px solid #e2e8f0; gap: 10px; }
+        input { flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        button { background-color: #2563eb; color: white; border: none; padding: 0 24px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        button:hover { background-color: #1d4ed8; }
+        .disclaimer { font-size: 10px; color: #64748b; background: #fff7ed; padding: 10px; text-align: center; border-top: 1px solid #fed7aa; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">SmartCare Help Concierge</div>
+    
+    <!-- Chat log box area -->
+    <div id="chatBox" class="chat-box">
+        <div class="msg msg-bot">Hello! I am your automated SmartCare Help Assistant. Ask me things like "How do I book an appointment?" or "Where is the laboratory?".</div>
+    </div>
+
+    <!-- User dynamic text input bar workspace row -->
+    <form id="chatForm" class="input-row">
+        <input type="text" id="userInput" autocomplete="off" required placeholder="Type your hospital assistance question here...">
+        <button type="submit">Send</button>
+    </form>
+
+    <!-- Guardrail disclaimer panel notice -->
+    <div class="disclaimer">
+        <strong>⚠️ Administrative Assistant Notice:</strong> This agent answers logistical utility questions only. It does not provide medical diagnoses or symptom treatments.
+    </div>
+</div>
+
+<script>
+document.getElementById('chatForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const inputField = document.getElementById('userInput');
+    const chatBox = document.getElementById('chatBox');
+    const userText = inputField.value.trim();
+    if (!userText) return;
+
+    // 1. Append User Bubble element dynamically
+    const userDiv = document.createElement('div');
+    userDiv.className = 'msg msg-user';
+    userDiv.innerText = userText;
+    chatBox.appendChild(userDiv);
+    inputField.value = '';
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+        // 2. Transmit string payload to backend dialog controller view endpoint
+        const response = await fetch('/chatbot/ask/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: userText })
+        });
+
+        const data = await response.json();
+
+        // 3. Append Robot dialogue reply output components
+        const botDiv = document.createElement('div');
+        botDiv.className = 'msg msg-bot';
+        
+        if (response.ok) {
+            botDiv.innerText = data.reply;
+        } else {
+            botDiv.innerText = "Error: " + data.error;
+        }
+        
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    except (err) {
+        console.error(err);
+        const errDiv = document.createElement('div');
+        errDiv.className = 'msg msg-bot';
+        errDiv.innerText = "Unable to establish communication tracking connection with chatbot assistance server pipelines.";
+        chatBox.appendChild(errDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+});
+</script>
+
+</body>
+</html>

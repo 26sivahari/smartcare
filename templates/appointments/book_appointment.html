@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Doctor Appointment - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-calendar-plus text-primary"></i> Book Doctor Consultation
+                </h5>
+                <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-light">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Appointments
+                </a>
+            </div>
+            <div class="card-body-modern p-4">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Patient *</label>
+                            {{ form.patient }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Select Doctor *</label>
+                            {{ form.doctor }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Department (Optional)</label>
+                            {{ form.department }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Consultation Priority</label>
+                            {{ form.priority }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Appointment Date *</label>
+                            {{ form.date }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Preferred Time Slot *</label>
+                            {{ form.time }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-muted">Reason for Appointment / Symptoms *</label>
+                            {{ form.reason }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-muted">Special Requests / Notes</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{% url 'appointment_list' %}" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary-smart">
+                            <i class="fa-solid fa-calendar-check me-1"></i> Confirm Appointment Booking
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

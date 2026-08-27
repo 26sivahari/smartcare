@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Patient Record - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card-modern border-danger">
+            <div class="card-header-modern bg-danger bg-opacity-10 text-danger">
+                <h5 class="card-title-modern text-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Confirm Patient Deletion
+                </h5>
+            </div>
+            <div class="card-body-modern p-4 text-center">
+                <div class="user-avatar-badge mx-auto mb-3 bg-danger" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-user-xmark"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">{{ patient.name }}</h4>
+                <p class="text-muted">
+                    Are you sure you want to permanently delete patient record <strong>{{ patient.patient_id }}</strong>?
+                    This will remove linked medical records and history.
+                </p>
+
+                <form method="POST" class="mt-4 d-flex justify-content-center gap-2">
+                    {% csrf_token %}
+                    <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-danger px-4 fw-bold">
+                        <i class="fa-solid fa-trash me-1"></i> Yes, Delete Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

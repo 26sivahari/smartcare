@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointments Management - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-calendar-check text-primary me-2"></i> Appointments & Consultations</h3>
+        <p class="text-muted small mb-0">Track and manage patient doctor appointments, schedule requests, and status.</p>
+    </div>
+    <div>
+        <a href="{% url 'book_appointment' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-calendar-plus me-1"></i> Book New Appointment
+        </a>
+    </div>
+</div>
+
+<!-- Status Filters Bar -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern py-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="small fw-bold text-muted me-2">Filter by Status:</span>
+            <a href="{% url 'appointment_list' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-light{% endif %}">
+                All ({{ total_count }})
+            </a>
+            <a href="{% url 'appointment_list' %}?status=Pending" class="btn btn-sm {% if status_filter == 'Pending' %}btn-warning text-white{% else %}btn-light{% endif %}">
+                Pending ({{ pending_count }})
+            </a>
+            <a href="{% url 'appointment_list' %}?status=Confirmed" class="btn btn-sm {% if status_filter == 'Confirmed' %}btn-success{% else %}btn-light{% endif %}">
+                Confirmed ({{ confirmed_count }})
+            </a>
+            <a href="{% url 'appointment_list' %}?status=Completed" class="btn btn-sm {% if status_filter == 'Completed' %}btn-info text-white{% else %}btn-light{% endif %}">
+                Completed
+            </a>
+            <a href="{% url 'appointment_list' %}?status=Cancelled" class="btn btn-sm {% if status_filter == 'Cancelled' %}btn-danger{% else %}btn-light{% endif %}">
+                Cancelled
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments Table -->
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-list-check text-secondary"></i> Scheduled Consultations ({{ appointments.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Appt #</th>
+                    <th>Patient Name</th>
+                    <th>Doctor & Dept</th>
+                    <th>Date & Time</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>
+                        <span class="badge badge-pill badge-primary font-monospace">{{ appt.appointment_number }}</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'patient_detail' appt.patient.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                            {{ appt.patient.name }}
+                        </a>
+                        <div class="text-muted small"><i class="fa-solid fa-phone me-1"></i> {{ appt.patient.phone }}</div>
+                    </td>
+                    <td>
+                        <strong class="text-dark">Dr. {{ appt.doctor.name }}</strong>
+                        <div class="text-muted small">{{ appt.doctor.specialization }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark"><i class="fa-regular fa-calendar text-primary me-1"></i> {{ appt.date|date:"M d, Y" }}</div>
+                        <div class="text-muted small"><i class="fa-regular fa-clock text-warning me-1"></i> {{ appt.time|time:"h:i A" }}</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-pill {% if appt.priority == 'Emergency' or appt.priority == 'High' %}badge-danger{% elif appt.priority == 'Low' %}badge-secondary{% else %}badge-info{% endif %}">
+                            {{ appt.priority }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-pill {% if appt.status == 'Confirmed' %}badge-success{% elif appt.status == 'Completed' %}badge-primary{% elif appt.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ appt.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-sm btn-light" title="View Details">
+                                <i class="fa-solid fa-eye text-primary"></i>
+                            </a>
+                            {% if current_user_role != 'Patient' and appt.status == 'Pending' %}
+                            <a href="{% url 'appointment_status_update' appt.pk 'Confirmed' %}" class="btn btn-sm btn-success" title="Confirm">
+                                <i class="fa-solid fa-check"></i>
+                            </a>
+                            {% endif %}
+                            {% if current_user_role != 'Patient' and appt.status == 'Confirmed' %}
+                            <a href="{% url 'appointment_status_update' appt.pk 'Completed' %}" class="btn btn-sm btn-info text-white" title="Mark Completed">
+                                <i class="fa-solid fa-flag-checkered"></i>
+                            </a>
+                            {% endif %}
+                            {% if appt.status != 'Cancelled' and appt.status != 'Completed' %}
+                            <a href="{% url 'appointment_status_update' appt.pk 'Cancelled' %}" class="btn btn-sm btn-light text-danger" title="Cancel Appointment" onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                <i class="fa-solid fa-xmark"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fa-regular fa-calendar-xmark fs-2 d-block mb-2 text-secondary"></i>
+                        No appointments found matching the selected criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

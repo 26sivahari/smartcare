@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCare - Resource Forecasting Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f1f5f9; margin: 0; padding: 40px; }
+        .dashboard-container { max-width: 900px; margin: 0 auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        h2 { color: #0f172a; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; }
+        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px; }
+        .metric-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; text-align: center; }
+        .metric-value { font-size: 36px; font-weight: 800; color: #2563eb; margin: 10px 0; }
+        .section-title { font-weight: 700; color: #334155; margin-top: 25px; margin-bottom: 10px; display: block; font-size: 16px; border-left: 4px solid #2563eb; padding-left: 8px; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; border-radius: 6px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .data-table th { background: #f8fafc; padding: 12px; font-size: 13px; text-align: left; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        .data-table td { padding: 12px; font-size: 14px; color: #334155; border-bottom: 1px solid #e2e8f0; }
+        .disclaimer { font-size: 11px; color: #64748b; margin-top: 35px; background: #eff6ff; padding: 15px; border-left: 4px solid #3b82f6; border-radius: 4px; line-height: 1.5; }
+        button { background-color: #0f172a; color: white; border: none; padding: 14px 28px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        button:hover { background-color: #1e293b; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
+        <h2 style="margin:0; border:none; padding:0;">Data Science Resource Planning Panel</h2>
+        <button id="runForecastBtn">Run Demand Analysis Model</button>
+    </div>
+
+    <!-- Metrics Cards Row -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <span style="font-size:12px; font-weight:600; color:#64748b;">EXPECTED TOTAL PATIENTS TOMORROW</span>
+            <div id="patientVal" class="metric-value">--</div>
+            <span style="font-size:11px; color:#10b981;">📈 Statistical surge index active</span>
+        </div>
+        <div class="metric-card">
+            <span style="font-size:12px; font-weight:600; color:#64748b;">EXPECTED BED OCCUPANCY RATE</span>
+            <div id="bedVal" class="metric-value">--</div>
+            <span style="font-size:11px; color:#f59e0b;">⚠️ High operational density capacity</span>
+        </div>
+    </div>
+
+    <!-- Allocation Tables -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+            <span class="section-title">Department Workload Projections</span>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Department Module</th><th>Workload Status</th><th>Intensity</th></tr>
+                </thead>
+                <tbody id="workloadBody">
+                    <tr><td colspan="3" style="text-align:center; color:#94a3b8;">Run model analysis to map variables...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <span class="section-title">Medicine Distribution Inventory Allocation</span>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Pharmaceutical Asset</th><th>Estimated Demand Allocation</th></tr>
+                </thead>
+                <tbody id="medicineBody">
+                    <tr><td colspan="2" style="text-align:center; color:#94a3b8;">Run model analysis to map variables...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mandatory Decision Support Planning Notice -->
+    <div class="disclaimer">
+        <strong>📊 Clinical Logistics Planning System Notice:</strong><br>
+        This portal runs analytical calculations mapping historical capacity thresholds to generate distribution estimates. It operates as an operational supply-chain support index tool and does not dictate real patient medical charts or replace active provider protocols.
+    </div>
+</div>
+
+<script>
+document.getElementById('runForecastBtn').addEventListener('submit', function(e) { e.preventDefault(); }); // Safe form protection helper
+
+document.getElementById('runForecastBtn').addEventListener('click', async function() {
+    const patientVal = document.getElementById('patientVal');
+    const bedVal = document.getElementById('bedVal');
+    const workloadBody = document.getElementById('workloadBody');
+    const medicineBody = document.getElementById('medicineBody');
+
+    try {
+        const response = await fetch('/beds/predict/data/', {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            patientVal.innerText = data.predicted_patients_tomorrow;
+            bedVal.innerText = data.expected_bed_occupancy;
+
+            // Render Workload rows dynamically
+            workloadBody.innerHTML = '';
+            data.department_workloads.forEach(item => {
+                const tr = document.createElement('tr');
+                let badgeStyle = item.workload_level === 'CRITICAL' || item.workload_level === 'HIGH' ? 'color:#de2c2c; font-weight:bold;' : 'color:#475569;';
+                tr.innerHTML = `<td>${item.department}</td><td style="${badgeStyle}">${item.workload_level}</td><td><strong>${item.intensity}</strong></td>`;
+                workloadBody.appendChild(tr);
+            });
+
+            // Render Medicine rows dynamically
+            medicineBody.innerHTML = '';
+            data.medicine_demands.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${item.medicine}</td><td><strong>${item.estimated_units}</strong></td>`;
+                medicineBody.appendChild(tr);
+            });
+
+        } else {
+            alert("Analysis execution tracking broken: " + data.error);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Unable to establish communication link to logistical planning backend engine.");
+    }
+});
+</script>
+
+</body>
+</html>

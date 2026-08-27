@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Pharmacy Dispensing & Inventory - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-pills text-primary me-2"></i> Pharmacy Dispensation & Inventory Hub</h3>
+        <p class="text-muted small mb-0">Electronic prescription dispensing, inventory levels, and stock alerts.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'medicine_inventory' %}" class="btn btn-light">
+            <i class="fa-solid fa-boxes-stacked me-1"></i> Stock Inventory
+        </a>
+        <a href="{% url 'medicine_create' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> Add Medicine Stock
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card warning">
+            <div>
+                <div class="stat-label">Pending Prescriptions</div>
+                <div class="stat-value text-warning">{{ pending_count }}</div>
+                <div class="text-muted small">Orders awaiting dispensing</div>
+            </div>
+            <div class="stat-icon warning"><i class="fa-solid fa-file-prescription"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card primary">
+            <div>
+                <div class="stat-label">Catalog Formulations</div>
+                <div class="stat-value">{{ total_medicines }}</div>
+                <div class="text-muted small">Pharmaceutical medicines</div>
+            </div>
+            <div class="stat-icon primary"><i class="fa-solid fa-pills"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card danger">
+            <div>
+                <div class="stat-label">Low Stock Alerts</div>
+                <div class="stat-value text-danger">{{ low_stock_count }}</div>
+                <div class="text-muted small">Reorder threshold reached</div>
+            </div>
+            <div class="stat-icon danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card info">
+            <div>
+                <div class="stat-label">Expired Batches</div>
+                <div class="stat-value text-info">{{ expired_meds|length }}</div>
+                <div class="text-muted small">Expired formulations</div>
+            </div>
+            <div class="stat-icon info"><i class="fa-solid fa-calendar-xmark"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Pending Prescription Orders -->
+    <div class="col-lg-7">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-file-prescription text-success"></i> Pending Prescriptions Queue
+                </h5>
+                <a href="{% url 'prescription_list' %}" class="btn btn-sm btn-light">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>RX #</th>
+                            <th>Patient Name</th>
+                            <th>Doctor</th>
+                            <th>Items</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rx in pending_rx %}
+                        <tr>
+                            <td><span class="badge badge-pill badge-primary font-monospace">{{ rx.prescription_number }}</span></td>
+                            <td>
+                                <strong>{{ rx.patient.name }}</strong>
+                                <div class="text-muted small">{{ rx.patient.patient_id }}</div>
+                            </td>
+                            <td>Dr. {{ rx.doctor.name }}</td>
+                            <td><span class="badge badge-pill badge-info">{{ rx.items.count }} Meds</span></td>
+                            <td>
+                                <a href="{% url 'prescription_detail' rx.pk %}" class="btn btn-sm btn-success">
+                                    <i class="fa-solid fa-pills me-1"></i> Dispense
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No pending prescription orders in queue.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alerts List -->
+    <div class="col-lg-5">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern text-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Low Stock Critical Alerts
+                </h5>
+                <a href="{% url 'medicine_inventory' %}?stock=low" class="btn btn-sm btn-light">View All</a>
+            </div>
+            <div class="p-3">
+                {% for m in low_stock %}
+                <div class="p-3 border rounded-3 mb-2 bg-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="text-dark">{{ m.name }}</strong>
+                        <div class="text-muted small">Batch: {{ m.batch_number }} &bull; {{ m.category }}</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-danger fs-6">{{ m.quantity }} Left</span>
+                        <div class="text-muted small">Min: {{ m.reorder_level }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">All medicine inventories above reorder threshold.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

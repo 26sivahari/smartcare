@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Billing & Hospital Invoices - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-file-invoice-dollar text-primary me-2"></i> Billing, Invoices & Revenue</h3>
+        <p class="text-muted small mb-0">Track composite patient invoices, consultation fees, pharmacy, lab, and bed charges.</p>
+    </div>
+    {% if current_user_role != 'Patient' %}
+    <div>
+        <a href="{% url 'create_bill' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> Generate New Invoice
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Revenue Summary Cards (for staff) -->
+{% if current_user_role != 'Patient' %}
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card success">
+            <div>
+                <div class="stat-label">Total Realized Revenue</div>
+                <div class="stat-value text-success">Rs. {{ total_revenue }}</div>
+                <div class="text-muted small">Collected payments</div>
+            </div>
+            <div class="stat-icon success"><i class="fa-solid fa-sack-dollar"></i></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card warning">
+            <div>
+                <div class="stat-label">Total Invoiced Amount</div>
+                <div class="stat-value text-primary">Rs. {{ pending_revenue }}</div>
+                <div class="text-muted small">Total billed across accounts</div>
+            </div>
+            <div class="stat-icon warning"><i class="fa-solid fa-file-invoice"></i></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Search & Status Filter Bar -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern py-3">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by Invoice #, patient name, or ID...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">All Payment Statuses</option>
+                    <option value="Paid" {% if status_filter == 'Paid' %}selected{% endif %}>Paid / Settled</option>
+                    <option value="Partial" {% if status_filter == 'Partial' %}selected{% endif %}>Partially Paid</option>
+                    <option value="Unpaid" {% if status_filter == 'Unpaid' %}selected{% endif %}>Unpaid / Pending</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+                {% if query or status_filter %}
+                <a href="{% url 'bill_list' %}" class="btn btn-light"><i class="fa-solid fa-rotate-left"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-receipt text-secondary"></i> Billing Records ({{ bills.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Date</th>
+                    <th>Patient Name</th>
+                    <th>Total Billed</th>
+                    <th>Paid Amount</th>
+                    <th>Balance Due</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bills %}
+                <tr>
+                    <td><span class="badge badge-pill badge-primary font-monospace">{{ b.invoice_number }}</span></td>
+                    <td class="text-muted small">{{ b.bill_date|date:"M d, Y" }}</td>
+                    <td>
+                        <a href="{% url 'patient_detail' b.patient.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                            {{ b.patient.name }}
+                        </a>
+                        <span class="badge badge-pill badge-secondary ms-1">{{ b.patient.patient_id }}</span>
+                    </td>
+                    <td class="fw-bold text-dark">Rs. {{ b.total_amount }}</td>
+                    <td class="text-success fw-semibold">Rs. {{ b.paid_amount }}</td>
+                    <td class="text-danger fw-bold">Rs. {{ b.due_amount }}</td>
+                    <td>
+                        <span class="badge badge-pill {% if b.payment_status == 'Paid' %}badge-success{% elif b.payment_status == 'Partial' %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ b.payment_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'bill_detail' b.pk %}" class="btn btn-sm btn-light text-primary" title="View & Print Invoice">
+                                <i class="fa-solid fa-file-invoice me-1"></i> Invoice
+                            </a>
+                            {% if current_user_role != 'Patient' and b.payment_status != 'Paid' %}
+                            <a href="{% url 'record_payment' b.pk %}" class="btn btn-sm btn-success" title="Record Payment">
+                                <i class="fa-solid fa-credit-card me-1"></i> Pay
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">No invoices found matching the filters.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

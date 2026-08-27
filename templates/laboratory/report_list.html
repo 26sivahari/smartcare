@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Laboratory Orders & Reports - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-flask text-primary me-2"></i> Diagnostic Lab Orders & Reports</h3>
+        <p class="text-muted small mb-0">Track pending laboratory samples, technician testing progress, and verified results.</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if current_user_role != 'Patient' %}
+        <a href="{% url 'order_lab_test' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> Order Lab Test
+        </a>
+        <a href="{% url 'lab_test_catalog' %}" class="btn btn-light">
+            <i class="fa-solid fa-book-medical me-1"></i> Test Catalog
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-list-check text-secondary"></i> Laboratory Queue ({{ reports.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Report #</th>
+                    <th>Patient Name</th>
+                    <th>Test Name</th>
+                    <th>Sample</th>
+                    <th>Ordered Date</th>
+                    <th>Result Value</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reports %}
+                <tr>
+                    <td><span class="badge badge-pill badge-primary font-monospace">{{ r.report_number }}</span></td>
+                    <td>
+                        <a href="{% url 'patient_detail' r.patient.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                            {{ r.patient.name }}
+                        </a>
+                        <div class="text-muted small">{{ r.patient.patient_id }}</div>
+                    </td>
+                    <td>
+                        <strong class="text-dark">{{ r.test.name }}</strong>
+                        <div class="text-muted small">{{ r.test.category }}</div>
+                    </td>
+                    <td><span class="badge badge-pill badge-secondary"><i class="fa-solid fa-vial text-danger me-1"></i> {{ r.test.sample_type }}</span></td>
+                    <td class="text-muted small">{{ r.request_date|date:"M d, Y" }}</td>
+                    <td>
+                        {% if r.result_value %}
+                        <span class="fw-bold {% if r.is_normal %}text-success{% else %}text-danger{% endif %}">{{ r.result_value }} {{ r.test.unit }}</span>
+                        {% else %}
+                        <span class="text-muted small">Pending Analysis</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-pill {% if r.status == 'Completed' %}badge-success{% elif r.status == 'Processing' %}badge-info{% elif r.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'lab_report_detail' r.pk %}" class="btn btn-sm btn-light text-primary" title="View & Print Report">
+                                <i class="fa-solid fa-eye me-1"></i> View
+                            </a>
+                            {% if current_user_role == 'Lab Staff' or current_user_role == 'Admin' %}
+                            <a href="{% url 'enter_lab_result' r.pk %}" class="btn btn-sm btn-warning text-white" title="Enter / Update Results">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">No diagnostic lab orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

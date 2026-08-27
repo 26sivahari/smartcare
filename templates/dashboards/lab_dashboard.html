@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Laboratory Staff Operations Portal - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-flask-vial text-primary me-2"></i> Diagnostic Laboratory Workbench</h3>
+        <p class="text-muted small mb-0">Specimen processing queue, diagnostic instrumentation, and verification portal.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'lab_test_catalog' %}" class="btn btn-light">
+            <i class="fa-solid fa-book-medical me-1"></i> Tests Catalog
+        </a>
+        <a href="{% url 'order_lab_test' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-plus me-1"></i> New Lab Order
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card warning">
+            <div>
+                <div class="stat-label">Pending Lab Orders</div>
+                <div class="stat-value text-warning">{{ pending_count }}</div>
+                <div class="text-muted small">Specimens awaiting testing</div>
+            </div>
+            <div class="stat-icon warning"><i class="fa-solid fa-clock"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card success">
+            <div>
+                <div class="stat-label">Completed Today</div>
+                <div class="stat-value text-success">{{ completed_today }}</div>
+                <div class="text-muted small">Verified diagnostic reports</div>
+            </div>
+            <div class="stat-icon success"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card primary">
+            <div>
+                <div class="stat-label">Catalog Offerings</div>
+                <div class="stat-value">{{ total_tests }}</div>
+                <div class="text-muted small">Active diagnostic panels</div>
+            </div>
+            <div class="stat-icon primary"><i class="fa-solid fa-microscope"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card info">
+            <div>
+                <div class="stat-label">Lab Accreditation</div>
+                <div class="stat-value text-info fs-4">NABL 15189</div>
+                <div class="text-muted small">Clinical Excellence</div>
+            </div>
+            <div class="stat-icon info"><i class="fa-solid fa-certificate"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-vials text-warning"></i> Pending Laboratory Specimens & Orders
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Report #</th>
+                    <th>Patient Name</th>
+                    <th>Test Name</th>
+                    <th>Sample Type</th>
+                    <th>Ordered Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in pending_reports %}
+                <tr>
+                    <td><span class="badge badge-pill badge-primary font-monospace">{{ r.report_number }}</span></td>
+                    <td>
+                        <strong class="text-dark">{{ r.patient.name }}</strong>
+                        <div class="text-muted small">{{ r.patient.patient_id }}</div>
+                    </td>
+                    <td>
+                        <strong class="text-primary">{{ r.test.name }}</strong>
+                        <div class="text-muted small">{{ r.test.category }}</div>
+                    </td>
+                    <td><span class="badge badge-pill badge-secondary">{{ r.test.sample_type }}</span></td>
+                    <td class="text-muted small">{{ r.request_date|date:"M d, Y" }}</td>
+                    <td><span class="badge badge-pill badge-warning">{{ r.status }}</span></td>
+                    <td>
+                        <a href="{% url 'enter_lab_result' r.pk %}" class="btn btn-sm btn-primary-smart">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Enter Results
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-circle-check fs-2 d-block mb-2 text-success"></i>
+                        No pending laboratory tests in queue. All reports verified!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

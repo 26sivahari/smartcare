@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Care Portal - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-hospital-user text-primary me-2"></i> Patient Healthcare Portal</h3>
+        <p class="text-muted small mb-0">Welcome {{ patient.name|default:request.user.first_name|default:request.user.username }}! Access your medical charts, prescriptions, and lab tests.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'book_appointment' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-calendar-plus me-1"></i> Book Doctor Consultation
+        </a>
+    </div>
+</div>
+
+<!-- Patient Summary Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card primary">
+            <div>
+                <div class="stat-label">Upcoming Appointments</div>
+                <div class="stat-value">{{ upcoming_appts_count }}</div>
+                <div class="text-muted small">Doctor visits scheduled</div>
+            </div>
+            <div class="stat-icon primary"><i class="fa-solid fa-calendar-check"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card success">
+            <div>
+                <div class="stat-label">My Prescriptions</div>
+                <div class="stat-value text-success">{{ rx_count }}</div>
+                <div class="text-muted small">Active medical orders</div>
+            </div>
+            <div class="stat-icon success"><i class="fa-solid fa-prescription-bottle-medical"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card warning">
+            <div>
+                <div class="stat-label">Lab Reports</div>
+                <div class="stat-value text-warning">{{ lab_count }}</div>
+                <div class="text-muted small">Diagnostic reports</div>
+            </div>
+            <div class="stat-icon warning"><i class="fa-solid fa-flask-vial"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card danger">
+            <div>
+                <div class="stat-label">Pending Invoices</div>
+                <div class="stat-value text-danger">{{ unpaid_bills.count }}</div>
+                <div class="text-muted small">Unpaid hospital bills</div>
+            </div>
+            <div class="stat-icon danger"><i class="fa-solid fa-receipt"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Scheduled Consultations -->
+    <div class="col-lg-7">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-calendar-days text-primary"></i> My Upcoming Doctor Appointments
+                </h5>
+                <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-light">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in my_appts %}
+                        <tr>
+                            <td>
+                                <strong>Dr. {{ a.doctor.name }}</strong>
+                                <div class="text-muted small">{{ a.doctor.specialization }}</div>
+                            </td>
+                            <td>
+                                <div>{{ a.date|date:"M d, Y" }}</div>
+                                <div class="text-muted small">{{ a.time|time:"h:i A" }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-pill {% if a.status == 'Confirmed' %}badge-success{% elif a.status == 'Completed' %}badge-primary{% elif a.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                                    {{ a.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'appointment_detail' a.pk %}" class="btn btn-sm btn-light text-primary">Details</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">You have no scheduled appointments.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Health Portal Links -->
+    <div class="col-lg-5">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern"><i class="fa-solid fa-notes-medical text-success"></i> My Medical Records</h5>
+                <a href="{% url 'my_medical_records' %}" class="btn btn-sm btn-light">Full History</a>
+            </div>
+            <div class="p-3">
+                {% for r in recent_records %}
+                <div class="p-3 border rounded-3 mb-2 bg-light">
+                    <div class="d-flex justify-content-between">
+                        <strong class="text-dark">{{ r.record_date|date:"M d, Y" }}</strong>
+                        <span class="text-muted small">Dr. {{ r.doctor.name }}</span>
+                    </div>
+                    <div class="text-primary fw-semibold small mt-1">Diagnosis: {{ r.diagnosis }}</div>
+                    <div class="text-muted small mt-1">BP: {{ r.blood_pressure|default:"N/A" }} &bull; Pulse: {{ r.heart_rate|default:"--" }} bpm</div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">No personal medical records recorded yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

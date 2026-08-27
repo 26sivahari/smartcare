@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Electronic Health Records (EHR) - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-file-waveform text-primary me-2"></i> Clinical EHR Medical Records</h3>
+        <p class="text-muted small mb-0">Centralized electronic medical history, vitals charts, diagnoses, and doctor visit notes.</p>
+    </div>
+    {% if current_user_role == 'Doctor' or current_user_role == 'Admin' %}
+    <div>
+        <a href="{% url 'medical_record_create' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-file-circle-plus me-1"></i> New Clinical EHR Entry
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card-modern">
+    <div class="card-header-modern">
+        <h5 class="card-title-modern">
+            <i class="fa-solid fa-notes-medical text-secondary"></i> All Recorded Medical Encounters ({{ records.count }})
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Patient Name</th>
+                    <th>Attending Doctor</th>
+                    <th>Vitals (BP / Pulse / Temp)</th>
+                    <th>Diagnosis</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td class="font-monospace small text-muted">{{ r.record_date|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'patient_detail' r.patient.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                            {{ r.patient.name }}
+                        </a>
+                        <span class="badge badge-pill badge-secondary ms-1">{{ r.patient.patient_id }}</span>
+                    </td>
+                    <td>
+                        <span class="fw-semibold text-dark">Dr. {{ r.doctor.name|default:"Attending Doctor" }}</span>
+                        {% if r.doctor.specialization %}<div class="text-muted small">{{ r.doctor.specialization }}</div>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-pill badge-primary">{{ r.blood_pressure|default:"BP: N/A" }}</span>
+                        <span class="badge badge-pill badge-info">{{ r.heart_rate|default:"--" }} bpm</span>
+                        <span class="badge badge-pill badge-warning">{{ r.temperature|default:"--" }} °F</span>
+                    </td>
+                    <td>
+                        <span class="fw-semibold text-primary text-truncate d-inline-block" style="max-width: 250px;">{{ r.diagnosis }}</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'medical_record_detail' r.pk %}" class="btn btn-sm btn-light text-primary" title="View Full EHR">
+                            <i class="fa-solid fa-eye me-1"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">No medical records recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

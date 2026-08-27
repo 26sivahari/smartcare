@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment #{{ appointment.appointment_number }} - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-header-modern bg-light">
+                <div>
+                    <h5 class="card-title-modern text-dark">
+                        <i class="fa-solid fa-calendar-check text-primary"></i> Appointment Details
+                    </h5>
+                    <span class="badge badge-pill badge-primary font-monospace">{{ appointment.appointment_number }}</span>
+                </div>
+                <span class="badge badge-pill {% if appointment.status == 'Confirmed' %}badge-success{% elif appointment.status == 'Completed' %}badge-primary{% elif appointment.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                    {{ appointment.status }}
+                </span>
+            </div>
+
+            <div class="card-body-modern p-4">
+                <div class="row g-4 mb-4 pb-4 border-bottom">
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold mb-2">PATIENT DETAILS</div>
+                        <h5 class="fw-bold text-dark mb-1">{{ appointment.patient.name }}</h5>
+                        <div class="text-muted small">
+                            ID: <span class="font-monospace text-primary fw-bold">{{ appointment.patient.patient_id }}</span> &bull;
+                            Phone: {{ appointment.patient.phone }} &bull;
+                            Blood Group: <span class="text-danger fw-bold">{{ appointment.patient.blood_group }}</span>
+                        </div>
+                        <div class="mt-2">
+                            <a href="{% url 'patient_detail' appointment.patient.pk %}" class="btn btn-sm btn-outline-primary py-0">
+                                <i class="fa-solid fa-user me-1"></i> Full Patient Chart
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold mb-2">ASSIGNED DOCTOR</div>
+                        <h5 class="fw-bold text-dark mb-1">Dr. {{ appointment.doctor.name }}</h5>
+                        <div class="text-muted small">
+                            {{ appointment.doctor.specialization }} &bull;
+                            {{ appointment.doctor.department.name|default:"General Medicine" }}
+                        </div>
+                        <div class="text-muted small mt-1">
+                            <i class="fa-solid fa-door-open text-info me-1"></i> {{ appointment.doctor.room_number }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="small text-muted">Consultation Date</div>
+                            <div class="fw-bold text-dark fs-6 mt-1"><i class="fa-regular fa-calendar text-primary me-1"></i> {{ appointment.date|date:"F d, Y" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="small text-muted">Time Slot</div>
+                            <div class="fw-bold text-dark fs-6 mt-1"><i class="fa-regular fa-clock text-warning me-1"></i> {{ appointment.time|time:"h:i A" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="small text-muted">Priority Level</div>
+                            <div class="fw-bold text-dark fs-6 mt-1">
+                                <span class="badge badge-pill {% if appointment.priority == 'High' or appointment.priority == 'Emergency' %}badge-danger{% else %}badge-info{% endif %}">
+                                    {{ appointment.priority }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2">Reason for Appointment / Symptoms</h6>
+                    <div class="p-3 bg-light rounded-3 text-dark">{{ appointment.reason }}</div>
+                </div>
+
+                {% if appointment.notes %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2">Notes</h6>
+                    <div class="p-3 bg-light rounded-3 text-muted small">{{ appointment.notes }}</div>
+                </div>
+                {% endif %}
+
+                <!-- Action Controls -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+                    <a href="{% url 'appointment_list' %}" class="btn btn-light">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                    </a>
+
+                    <div class="d-flex gap-2">
+                        {% if current_user_role != 'Patient' and appointment.status == 'Pending' %}
+                        <a href="{% url 'appointment_status_update' appointment.pk 'Confirmed' %}" class="btn btn-success">
+                            <i class="fa-solid fa-check me-1"></i> Confirm Appointment
+                        </a>
+                        {% endif %}
+
+                        {% if current_user_role != 'Patient' and appointment.status == 'Confirmed' %}
+                        <a href="{% url 'medical_record_create_patient' appointment.patient.pk %}" class="btn btn-primary">
+                            <i class="fa-solid fa-file-waveform me-1"></i> Start Consultation / EHR
+                        </a>
+                        <a href="{% url 'appointment_status_update' appointment.pk 'Completed' %}" class="btn btn-info text-white">
+                            <i class="fa-solid fa-flag-checkered me-1"></i> Mark Completed
+                        </a>
+                        {% endif %}
+
+                        {% if appointment.status != 'Cancelled' and appointment.status != 'Completed' %}
+                        <a href="{% url 'appointment_status_update' appointment.pk 'Cancelled' %}" class="btn btn-outline-danger" onclick="return confirm('Cancel this appointment?')">
+                            <i class="fa-solid fa-ban me-1"></i> Cancel Appointment
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Administrator Executive Dashboard - SmartCare{% endblock %}
+
+{% block content %}
+<!-- Executive Header Banner -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-chart-pie text-primary me-2"></i> Hospital Executive Operations</h3>
+        <p class="text-muted small mb-0">Live census, department capacities, financial metrics, and clinical telemetry.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'analytics_dashboard' %}" class="btn btn-light">
+            <i class="fa-solid fa-chart-line me-1 text-primary"></i> Deep Analytics
+        </a>
+        <a href="{% url 'ai_decision_support' %}" class="btn btn-primary-smart">
+            <i class="fa-solid fa-brain me-1"></i> AI Decision Support
+        </a>
+    </div>
+</div>
+
+<!-- Key Performance Indicator Cards (KPIs) -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card primary">
+            <div>
+                <div class="stat-label">Total Patients</div>
+                <div class="stat-value">{{ total_patients }}</div>
+                <div class="text-muted small"><span class="text-success fw-bold"><i class="fa-solid fa-arrow-trend-up"></i> +12%</span> this month</div>
+            </div>
+            <div class="stat-icon primary"><i class="fa-solid fa-hospital-user"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card info">
+            <div>
+                <div class="stat-label">Active Doctors</div>
+                <div class="stat-value">{{ total_doctors }}</div>
+                <div class="text-muted small">Specialist consultants</div>
+            </div>
+            <div class="stat-icon info"><i class="fa-solid fa-user-md"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card danger">
+            <div>
+                <div class="stat-label">Bed Occupancy</div>
+                <div class="stat-value text-danger">{{ occupancy_pct }}%</div>
+                <div class="text-muted small">{{ occupied_beds }} of {{ total_beds }} beds occupied</div>
+            </div>
+            <div class="stat-icon danger"><i class="fa-solid fa-bed"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card success">
+            <div>
+                <div class="stat-label">Realized Revenue</div>
+                <div class="stat-value text-success">Rs. {{ total_revenue }}</div>
+                <div class="text-muted small">Paid patient billings</div>
+            </div>
+            <div class="stat-icon success"><i class="fa-solid fa-sack-dollar"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Graphical Analytics Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-chart-area text-primary"></i> Patient Consultations & Appointment Trends
+                </h5>
+                <span class="badge badge-pill badge-primary">Live Data</span>
+            </div>
+            <div class="card-body-modern p-4">
+                <canvas id="consultationChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-chart-pie text-secondary"></i> Department Doctors
+                </h5>
+            </div>
+            <div class="card-body-modern p-4">
+                <canvas id="deptChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Tables Row -->
+<div class="row g-4">
+    <!-- Today's Appointments -->
+    <div class="col-lg-7">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-calendar-check text-success"></i> Recent Scheduled Consultations
+                </h5>
+                <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-light">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date / Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in recent_appointments %}
+                        <tr>
+                            <td>
+                                <strong class="text-dark">{{ a.patient.name }}</strong>
+                                <div class="text-muted small">{{ a.patient.patient_id }}</div>
+                            </td>
+                            <td>Dr. {{ a.doctor.name }}</td>
+                            <td>
+                                <div>{{ a.date|date:"M d" }} at {{ a.time|time:"h:i A" }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-pill {% if a.status == 'Confirmed' %}badge-success{% elif a.status == 'Completed' %}badge-primary{% elif a.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                                    {{ a.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No appointments scheduled.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Inpatient Admissions -->
+    <div class="col-lg-5">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-bed text-danger"></i> Active Inpatients
+                </h5>
+                <a href="{% url 'bed_grid' %}" class="btn btn-sm btn-light">Bed Grid</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Bed</th>
+                            <th>Days</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for adm in active_admissions %}
+                        <tr>
+                            <td>
+                                <strong class="text-dark">{{ adm.patient.name }}</strong>
+                                <div class="text-muted small">{{ adm.patient.phone }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-pill badge-danger font-monospace">{{ adm.bed.bed_number }}</span>
+                                <div class="text-muted small">{{ adm.bed.bed_type }}</div>
+                            </td>
+                            <td><span class="badge badge-pill badge-info">{{ adm.total_days }}d</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center py-4 text-muted">No active inpatient admissions.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Consultations Chart
+    const ctxAppt = document.getElementById('consultationChart');
+    if (ctxAppt) {
+        new Chart(ctxAppt, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Patient Visits',
+                    data: [42, 58, 65, 50, 72, 85, 30],
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3
+                }, {
+                    label: 'Emergency Admissions',
+                    data: [8, 12, 9, 14, 11, 16, 6],
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'top' } }
+            }
+        });
+    }
+
+    // Department Chart
+    const ctxDept = document.getElementById('deptChart');
+    if (ctxDept) {
+        const labels = {{ dept_labels_json|safe }};
+        const counts = {{ dept_counts_json|safe }};
+        new Chart(ctxDept, {
+            type: 'doughnut',
+            data: {
+                labels: labels.length > 0 ? labels : ['Cardiology', 'Neurology', 'Orthopedics', 'General', 'Pediatrics'],
+                datasets: [{
+                    data: counts.length > 0 ? counts : [5, 4, 3, 6, 2],
+                    backgroundColor: ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

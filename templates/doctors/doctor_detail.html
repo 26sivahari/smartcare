@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Dr. {{ doctor.name }} - Profile - SmartCare{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Doctor Profile Summary Card -->
+    <div class="col-lg-4">
+        <div class="card-modern text-center p-4">
+            <div class="user-avatar-badge mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2.2rem; background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+                <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-1">Dr. {{ doctor.name }}</h4>
+            <div class="text-primary fw-semibold">{{ doctor.specialization }}</div>
+            <span class="badge badge-pill badge-primary mt-2">
+                {{ doctor.department.name|default:"General Medicine" }}
+            </span>
+
+            <div class="mt-4 pt-3 border-top text-start small">
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Doctor Code:</span>
+                    <strong class="font-monospace text-primary">{{ doctor.doctor_code }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Qualifications:</span>
+                    <strong>{{ doctor.qualification }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Experience:</span>
+                    <strong>{{ doctor.experience }} Years</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Consultation Fee:</span>
+                    <strong class="text-success fs-6">Rs. {{ doctor.consultation_fee }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Cabin Room:</span>
+                    <strong>{{ doctor.room_number }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted">Phone:</span>
+                    <strong>{{ doctor.phone }}</strong>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'book_appointment_doctor' doctor.pk %}" class="btn btn-primary-smart w-100 mb-2">
+                    <i class="fa-solid fa-calendar-plus me-1"></i> Book Appointment with Dr. {{ doctor.name }}
+                </a>
+                {% if current_user_role == 'Admin' %}
+                <a href="{% url 'doctor_edit' doctor.pk %}" class="btn btn-light w-100">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit Doctor Details
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Clinical Timings & Recent Schedule -->
+    <div class="col-lg-8">
+        <div class="card-modern mb-4">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-clock text-warning"></i> Clinical Availability & Timings
+                </h5>
+            </div>
+            <div class="card-body-modern p-4">
+                <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3 mb-3">
+                    <i class="fa-regular fa-calendar-days text-primary fs-3"></i>
+                    <div>
+                        <div class="fw-bold text-dark">Routine Consultation Schedule</div>
+                        <div class="text-muted small">{{ doctor.availability }}</div>
+                    </div>
+                </div>
+
+                <p class="text-muted small mb-0">{{ doctor.bio|default:"Experienced clinical specialist committed to providing comprehensive, evidence-based patient healthcare and preventive wellness management." }}</p>
+            </div>
+        </div>
+
+        <!-- Recent Appointments Table -->
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-calendar-check text-success"></i> Upcoming Scheduled Patient Appointments
+                </h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Appt #</th>
+                            <th>Patient Name</th>
+                            <th>Date & Time</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in recent_appointments %}
+                        <tr>
+                            <td><span class="badge badge-pill badge-primary font-monospace">{{ appt.appointment_number }}</span></td>
+                            <td><a href="{% url 'patient_detail' appt.patient.pk %}" class="fw-semibold text-dark text-decoration-none">{{ appt.patient.name }}</a></td>
+                            <td>{{ appt.date|date:"M d, Y" }} at {{ appt.time|time:"h:i A" }}</td>
+                            <td><span class="badge badge-pill {% if appt.priority == 'High' or appt.priority == 'Emergency' %}badge-danger{% else %}badge-info{% endif %}">{{ appt.priority }}</span></td>
+                            <td><span class="badge badge-pill {% if appt.status == 'Confirmed' %}badge-success{% else %}badge-warning{% endif %}">{{ appt.status }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No scheduled appointments for this doctor yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCare - ML Health Risk Prediction</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 40px; display: flex; justify-content: center; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); max-width: 500px; width: 100%; }
+        h2 { margin-top: 0; color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #34495e; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { background-color: #3498db; color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+        button:hover { background-color: #2980b9; }
+        .disclaimer { font-size: 11px; color: #7f8c8d; margin-top: 20px; line-height: 1.4; background: #fdf2e9; padding: 10px; border-left: 4px solid #e67e22; border-radius: 4px; }
+        .result-box { margin-top: 20px; padding: 15px; border-radius: 6px; display: none; text-align: center; font-weight: bold; }
+        .risk-Elevated { background-color: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
+        .risk-Normal { background-color: #def7ec; color: #03543f; border: 1px solid #84e1bc; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Health Risk Prediction Dashboard</h2>
+    <form id="predictionForm">
+        <div class="form-group">
+            <label for="age">Age (years)</label>
+            <input type="number" id="age" required min="1" max="120" value="45">
+        </div>
+        <div class="form-group">
+            <label for="bmi">BMI (Body Mass Index)</label>
+            <input type="number" step="0.1" id="bmi" required min="10" max="60" value="28.5">
+        </div>
+        <div class="form-group">
+            <label for="blood_pressure">Systolic Blood Pressure (mmHg)</label>
+            <input type="number" id="blood_pressure" required min="70" max="250" value="130">
+        </div>
+        <div class="form-group">
+            <label for="glucose">Fasting Glucose (mg/dL)</label>
+            <input type="number" id="glucose" required min="50" max="400" value="95">
+        </div>
+        <div class="form-group">
+            <label for="heart_rate">Resting Heart Rate (bpm)</label>
+            <input type="number" id="heart_rate" required min="40" max="200" value="72">
+        </div>
+        <div class="form-group">
+            <label for="smoking">Smoking Status</label>
+            <select id="smoking">
+                <option value="0">Non-Smoker</option>
+                <option value="1" selected>Active Smoker</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="family_history">Family History of Metabolic Disease</label>
+            <select id="family_history">
+                <option value="0">No History</option>
+                <option value="1" selected>Has Family History</option>
+            </select>
+        </div>
+        <button type="submit">Analyze Risk Profile</button>
+    </form>
+
+    <!-- Dynamic Result Box -->
+    <div id="resultBox" class="result-box"></div>
+
+    <!-- Mandatory Decision Support Legal Disclaimer Wrapper -->
+    <div class="disclaimer">
+        <strong>⚠️ Clinical Decision Support System Notice:</strong><br>
+        This tool leverages a Logistic Regression classification model to provide a statistical risk estimation profile. It does not perform diagnostic reasoning, override physician authority, or serve as a clinical medical diagnosis.
+    </div>
+</div>
+
+<script>
+    document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const resultBox = document.getElementById('resultBox');
+        resultBox.style.display = 'none';
+        
+        // Assemble matching payload key mappings for your view
+        const payload = {
+            age: document.getElementById('age').value,
+            bmi: document.getElementById('bmi').value,
+            blood_pressure: document.getElementById('blood_pressure').value,
+            glucose: document.getElementById('glucose').value,
+            heart_rate: document.getElementById('heart_rate').value,
+            smoking: document.getElementById('smoking').value,
+            family_history: document.getElementById('family_history').value
+        };
+
+        try {
+            // Point directly to your modular Django route path setup
+            const response = await fetch('/predictions/predict/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                resultBox.className = `result-box risk-${result.estimated_risk}`;
+                resultBox.innerHTML = `Evaluation: ${result.estimated_risk} Risk Profile<br><span style="font-size: 24px;">${result.risk_score} Score</span>`;
+                resultBox.style.display = 'block';
+            } else {
+                alert("Error running inference: " + result.error);
+            }
+        } catch (error) {
+            console.error("Fetch pipeline failed:", error);
+            alert("Could not connect to Django backend processing service.");
+        }
+    });
+</script>
+
+</body>
+</html>

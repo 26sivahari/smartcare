@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Clinical Workspace - SmartCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-user-md text-primary me-2"></i> Clinical Workspace</h3>
+        <p class="text-muted small mb-0">Welcome Dr. {{ doctor.name|default:request.user.username }}. Here is your schedule for today.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'create_prescription' %}" class="btn btn-success">
+            <i class="fa-solid fa-prescription-bottle-medical me-1"></i> New Prescription
+        </a>
+        <a href="{% url 'order_lab_test' %}" class="btn btn-info text-white">
+            <i class="fa-solid fa-flask-vial me-1"></i> Order Lab
+        </a>
+    </div>
+</div>
+
+<!-- Doctor KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card primary">
+            <div>
+                <div class="stat-label">Today's Appointments</div>
+                <div class="stat-value">{{ today_count }}</div>
+                <div class="text-muted small">Consultation slots</div>
+            </div>
+            <div class="stat-icon primary"><i class="fa-solid fa-calendar-day"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card warning">
+            <div>
+                <div class="stat-label">Pending Review</div>
+                <div class="stat-value text-warning">{{ pending_count }}</div>
+                <div class="text-muted small">Awaiting confirmation</div>
+            </div>
+            <div class="stat-icon warning"><i class="fa-solid fa-clock"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card success">
+            <div>
+                <div class="stat-label">Completed Consults</div>
+                <div class="stat-value text-success">{{ completed_count }}</div>
+                <div class="text-muted small">Discharged / Prescribed</div>
+            </div>
+            <div class="stat-icon success"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card info">
+            <div>
+                <div class="stat-label">My Total Patients</div>
+                <div class="stat-value text-info">{{ total_my_patients }}</div>
+                <div class="text-muted small">Unique patient charts</div>
+            </div>
+            <div class="stat-icon info"><i class="fa-solid fa-users"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Today's Patient Queue -->
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern">
+                    <i class="fa-solid fa-clipboard-user text-primary"></i> Today's Patient Consultation Queue
+                </h5>
+                <span class="badge badge-pill badge-primary">{{ today_appts.count }} Patients Scheduled</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Patient Name</th>
+                            <th>Reason / Symptoms</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in today_appts %}
+                        <tr>
+                            <td class="fw-bold font-monospace text-primary">{{ a.time|time:"h:i A" }}</td>
+                            <td>
+                                <a href="{% url 'patient_detail' a.patient.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                                    {{ a.patient.name }}
+                                </a>
+                                <div class="text-muted small">{{ a.patient.age }} yrs &bull; {{ a.patient.gender }}</div>
+                            </td>
+                            <td class="small text-truncate" style="max-width: 200px;">{{ a.reason }}</td>
+                            <td>
+                                <span class="badge badge-pill {% if a.priority == 'High' or a.priority == 'Emergency' %}badge-danger{% else %}badge-info{% endif %}">
+                                    {{ a.priority }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-pill {% if a.status == 'Confirmed' %}badge-success{% elif a.status == 'Completed' %}badge-primary{% else %}badge-warning{% endif %}">
+                                    {{ a.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'medical_record_create_patient' a.patient.pk %}" class="btn btn-sm btn-primary-smart" title="Start Consultation EHR">
+                                        <i class="fa-solid fa-file-waveform"></i> EHR
+                                    </a>
+                                    <a href="{% url 'create_prescription_patient' a.patient.pk %}" class="btn btn-sm btn-success" title="Write Prescription">
+                                        <i class="fa-solid fa-prescription"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-calendar-check fs-2 d-block mb-2 text-secondary"></i>
+                                No patients scheduled for consultation today.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Clinical Links -->
+    <div class="col-lg-4">
+        <div class="card-modern mb-4">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern"><i class="fa-solid fa-bolt text-warning"></i> Quick Clinical Tools</h5>
+            </div>
+            <div class="card-body-modern p-3 d-flex flex-column gap-2">
+                <a href="{% url 'medical_record_list' %}" class="btn btn-light text-start py-2">
+                    <i class="fa-solid fa-notes-medical text-primary me-2"></i> All Clinical Records (EHR)
+                </a>
+                <a href="{% url 'patient_list' %}" class="btn btn-light text-start py-2">
+                    <i class="fa-solid fa-hospital-user text-success me-2"></i> Patient Directory
+                </a>
+                <a href="{% url 'lab_report_list' %}" class="btn btn-light text-start py-2">
+                    <i class="fa-solid fa-flask-vial text-warning me-2"></i> Laboratory Queue
+                </a>
+                <a href="{% url 'ai_decision_support' %}" class="btn btn-light text-start py-2">
+                    <i class="fa-solid fa-brain text-info me-2"></i> AI Clinical Decision Support
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Records Created -->
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="card-title-modern"><i class="fa-solid fa-clock-rotate-left text-secondary"></i> Recent Consultations</h5>
+            </div>
+            <div class="p-3">
+                {% for r in recent_records %}
+                <div class="p-2 border-bottom small">
+                    <div class="fw-bold text-dark">{{ r.patient.name }}</div>
+                    <div class="text-primary">{{ r.diagnosis|truncatechars:40 }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ r.record_date|date:"M d, Y" }}</div>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted small py-3">No recent records.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
